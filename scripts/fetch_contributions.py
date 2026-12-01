@@ -16,7 +16,7 @@ import os
 import re
 from collections import defaultdict
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional
+from typing import Callable, Dict, List, Optional
 from urllib.parse import urlparse
 
 from github import Auth, Github
@@ -32,7 +32,12 @@ DEFAULT_AI_PROVIDERS = [
         "name": "Gemini",
         "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
         "token_env": "GEMINI_TOKEN",
-        "models": ["gemini-2.5-flash", "gemini-2.5-flash-lite"],
+        "models": [
+            "gemini-4-hydrogen",
+            "gemini-3.8-flash",
+            "gemini-3.6-flash",
+            "gemini-3.5-flash-lite",
+        ],
     },
     {
         "name": "OpenRouter",
@@ -46,10 +51,29 @@ DEFAULT_AI_PROVIDERS = [
 # reorder it to change which model is tried first. A model ID that no
 # configured provider serves (or whose provider has no token) is skipped.
 DEFAULT_AI_MODELS = [
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
+    "gemini-4-hydrogen",
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
     "google/gemma-4-31b-it:free",
 ]
+
+
+def _error_detail(exc: Exception) -> str:
+    """Return the provider's error body for a failed API call, or "".
+
+    The OpenAI SDK puts only the body's ``message`` field into ``str(exc)``,
+    and nothing at all when the body is not a JSON object -- Gemini's
+    OpenAI-compatible endpoint answers a 429 with a JSON *array*, so the log
+    read a bare "Error code: 429" and could not tell a per-minute rate limit
+    from a model with no free-tier quota. The full body is on ``exc.body``.
+    """
+    body = getattr(exc, "body", None)
+    if body is None:
+        return ""
+    text = body if isinstance(body, str) else json.dumps(body, ensure_ascii=False)
+    text = " ".join(text.split())
+    return f" -- {text[:300]}" if text else ""
 
 
 def _load_json(env_var: str, default):
@@ -156,16 +180,26 @@ class MultiProviderAIClient:
             )
         return self._clients[key]
 
-    def _complete(self, messages: List[Dict]) -> Optional[str]:
-        """Run the provider/model cascade and return the first non-empty text.
+    def _complete(
+        self,
+        messages: List[Dict],
+        accept: Optional[Callable[[str], bool]] = None,
+    ) -> Optional[str]:
+        """Run the provider/model cascade and return the first usable reply.
 
         Walks ``AI_MODELS`` in order; for each ID tries every provider that
-        serves it (skipping providers with no token), returning the first
-        non-empty ``message.content``. Logs each attempt. Returns None if every
+        serves it (skipping providers with no token). A reply counts when it is
+        non-empty and, if ``accept`` is given, ``accept(reply)`` is true -- so a
+        model that answers in prose instead of the requested JSON costs one more
+        call rather than putting that prose on the site. If no reply is accepted,
+        the first non-empty one is returned as a last resort (the caller still
+        has a fallback for it). Logs each attempt. Returns None if every
         model/provider fails or yields empty content.
         """
         if not self.models:
             return None
+
+        first_rejected: Optional[str] = None
 
         for model_id in self.models:
             serving = [p for p in self.providers if model_id in p.get("models", [])]
@@ -192,14 +226,23 @@ class MultiProviderAIClient:
                         temperature=0.7,
                         max_tokens=4000,
                     )
-                    content = response.choices[0].message.content
-                    if content:
-                        print(f"  [{name}] used {model_id}")
-                        return content.strip()
+                    content = (response.choices[0].message.content or "").strip()
+                    if not content:
+                        print(f"  [{name}] {model_id} returned no content")
+                        continue
+                    if accept is not None and not accept(content):
+                        print(f"  [{name}] {model_id} reply rejected (no usable card)")
+                        if first_rejected is None:
+                            first_rejected = content
+                        continue
+                    print(f"  [{name}] used {model_id}")
+                    return content
                 except Exception as exc:
-                    print(f"  [{name}] {model_id} failed: {exc}")
+                    print(f"  [{name}] {model_id} failed: {exc}{_error_detail(exc)}")
 
-        return None
+        if first_rejected is not None:
+            print("  no model returned a usable card; using the first reply")
+        return first_rejected
 
     def generate_project_entry(
         self, repo_name: str, prs: List[Dict]
@@ -240,13 +283,38 @@ Pull Requests:
             {"role": "user", "content": prompt},
         ]
 
-        raw = self._complete(messages)
+        raw = self._complete(messages, accept=self._is_usable_card)
         entry = self._parse_entry(raw, repo_name, len(prs))
         return entry
 
     @staticmethod
+    def _extract_card(raw: Optional[str]) -> Optional[Dict]:
+        """Return the first balanced ``{...}`` in ``raw`` that is a dict with a title.
+
+        A greedy regex would span from the first ``{`` to the *last* ``}``, so a
+        reasoning model that emits a thinking block before the real card would
+        produce an unparseable span or capture the wrong object; iterating
+        balanced objects avoids both.
+        """
+        for obj_str in _iter_json_objects(raw or ""):
+            try:
+                candidate = json.loads(obj_str)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(candidate, dict) and candidate.get("title"):
+                return candidate
+        return None
+
+    @classmethod
+    def _is_usable_card(cls, raw: str) -> bool:
+        """True if ``raw`` holds a card with a non-empty title and description."""
+        card = cls._extract_card(raw)
+        description = card.get("description") if card else None
+        return isinstance(description, str) and bool(description.strip())
+
+    @classmethod
     def _parse_entry(
-        raw: Optional[str], repo_name: str, pr_count: int
+        cls, raw: Optional[str], repo_name: str, pr_count: int
     ) -> Dict:
         """Tolerantly parse a {title,description,tags} JSON object from raw text.
 
@@ -267,20 +335,7 @@ Pull Requests:
         if not raw:
             return fallback
 
-        # Extract balanced ``{...}`` objects in order and return the first that
-        # parses to a dict with a ``title``. A greedy regex would span from the
-        # first ``{`` to the *last* ``}``, so a reasoning model that emits a
-        # thinking block before the real card would produce an unparseable span
-        # or capture the wrong object; iterating balanced objects avoids both.
-        data: Optional[Dict] = None
-        for obj_str in _iter_json_objects(raw):
-            try:
-                candidate = json.loads(obj_str)
-            except json.JSONDecodeError:
-                continue
-            if isinstance(candidate, dict) and candidate.get("title"):
-                data = candidate
-                break
+        data = cls._extract_card(raw)
         if data is None:
             # No parseable object with a title: use the raw text as description.
             return {

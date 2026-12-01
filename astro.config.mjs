@@ -15,13 +15,19 @@ export default defineConfig({
       name: 'Inter',
       cssVariable: '--font-inter',
       provider: fontProviders.fontsource(),
-      weights: [400, 500, 600, 700, 800],
+      // Variable font: one file per style covers every weight the site uses
+      // (400-700), so the single preloaded file already renders the nav and
+      // hero. With static files, 500/600 were separate downloads found only
+      // after layout, and the first screen visibly swapped from Arial late.
+      weights: ['100 900'],
     },
     {
       name: 'JetBrains Mono',
       cssVariable: '--font-jetbrains-mono',
       provider: fontProviders.fontsource(),
-      weights: [400, 500, 600],
+      // Variable for the same reason; the site never sets the mono in italic.
+      weights: ['100 800'],
+      styles: ['normal'],
     },
   ],
   integrations: [
