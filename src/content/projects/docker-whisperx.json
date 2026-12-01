@@ -1,6 +1,6 @@
 {
   "title": "WhisperX Docker Containerization",
-  "description": "The contributor maintained and optimized the Docker image for WhisperX, a high-performance speech recognition and alignment tool. They managed complex AI dependencies, including CUDA-compatible PyTorch libraries and NLTK data resources, to ensure stable deployment on the Galaxy platform. These updates resolved runtime errors in the alignment process and kept the environment current with the latest software releases.",
+  "description": "Updated the WhisperX Docker image used on usegalaxy.eu to WhisperX 3.8.6, then fixed alignment failing with \"Resource 'punkt_tab' not found\" by baking the NLTK punkt_tab data into the image as root-owned, read-only files, which NLTK accepts whatever user, mounts or file system the Galaxy job runs with.",
   "category": "UseGalaxy.eu",
   "links": [
     { "label": "Repository", "url": "https://github.com/usegalaxy-eu/docker-whisperx" },

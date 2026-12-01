@@ -1,7 +1,7 @@
 {
   "title": "Galaxy Workflow Format Converter",
-  "description": "The contributor enhanced the Galaxy workflow conversion library by implementing a configurable option for handling step positioning during format translation. This feature allows for the preservation of unset positions, preventing the automatic generation of arbitrary layout coordinates in the native format. These improvements provide developers with greater control over workflow metadata and user interface rendering.",
-  "category": "Other",
+  "description": "Added an opt-in default_positions option to gxformat2's Format 2 to native converter: steps written without a canvas position stay unset instead of being stacked on a 10px diagonal, so Galaxy can lay out agent-written workflows itself instead of opening them as a pile of overlapping nodes.",
+  "category": "Galaxy Core",
   "links": [
     { "label": "Repository", "url": "https://github.com/galaxyproject/gxformat2" },
     { "label": "PRs (1)", "url": "https://github.com/galaxyproject/gxformat2/pulls?q=is%3Apr+author%3Aarash77+is%3Amerged" }
