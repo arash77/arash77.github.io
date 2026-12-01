@@ -11,7 +11,7 @@ import {
   SiPostgresql, SiMongodb, SiSqlite, SiRedis,
   SiLinux, SiPytest, SiGit, SiSelenium,
 } from 'react-icons/si';
-import { Cpu, Globe, ImageIcon, Dna, CheckCircle2, TestTube2 } from 'lucide-react';
+import { Cpu, Globe, ImageIcon, Dna, CheckCircle2, TestTube2, Sparkles } from 'lucide-react';
 import { skillCategories } from '../data/resume';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -38,6 +38,7 @@ const skillIcons: Record<string, IconType | React.ComponentType<React.SVGProps<S
   'Git': SiGit,
   'Playwright': TestTube2,
   'Selenium': SiSelenium,
+  'AI/LLM Tooling': Sparkles,
   'IoT & Embedded Systems': Cpu,
   'Bioinformatics': Dna,
   'Image Processing': ImageIcon,

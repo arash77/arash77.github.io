@@ -63,7 +63,7 @@ export default function Hero({ avatar }: Props) {
             </h1>
             <p
               data-hero-intro="subtitle"
-              className="gsap-reveal text-xl lg:text-2xl text-muted-foreground mb-6 max-w-xl mx-auto lg:mx-0"
+              className="gsap-reveal text-xl lg:text-2xl text-muted-foreground mb-6 max-w-xl mx-auto lg:mx-0 text-balance"
             >
               Software Engineer specialising in <span className="text-foreground font-medium">Backend, Infrastructure & AI Tools</span>
             </p>
