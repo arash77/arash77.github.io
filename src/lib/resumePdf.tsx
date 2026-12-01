@@ -1,7 +1,8 @@
-// The downloadable resume (/assets/resume.pdf), rendered at build time from
-// the same data as /resume -- see src/pages/assets/resume.pdf.ts. Facts live
-// in src/data/resume.ts (and conferences.json, updated monthly from ORCID);
-// this file only selects and lays them out, plus a few section labels.
+// The downloadable resumes, rendered at build time from the same data as
+// /resume: English at /assets/resume.pdf and German at /assets/lebenslauf.pdf
+// (see src/pages/assets/). Facts live in src/data/resume.ts (German text in
+// its `de` fields) and conferences.json, updated monthly from ORCID; this
+// file only selects and lays them out, plus the labels in `ui` below.
 //
 // Design rules, from recruiter eye-tracking and ATS parsing guidance:
 // - One column of real text. Rows only ever pair a left text with a
@@ -24,8 +25,10 @@ import {
   languages,
   openSource,
   openSourceAlso,
+  openSourceAlsoDe,
   resumeProfile,
   skillCategories,
+  skillNamesDe,
 } from '@/data/resume';
 import { SITE } from '@/lib/utils';
 
@@ -92,6 +95,57 @@ const s = StyleSheet.create({
   footerRight: { position: 'absolute', bottom: 20, right: 44, width: 60, textAlign: 'right', fontSize: 7.5, color: muted },
 });
 
+export type ResumeLang = 'en' | 'de';
+
+// Section labels and the few phrases not in resume.ts. German headings follow
+// the usual German CV (Lebenslauf) names, so a German ATS maps them too.
+const ui = {
+  en: {
+    docTitle: 'Resume',
+    summary: 'Summary',
+    skills: 'Skills',
+    spoken: 'Spoken Languages',
+    experience: 'Experience',
+    openSource: 'Open Source',
+    alsoMerged: 'Also merged to',
+    allProjects: 'All projects',
+    education: 'Education',
+    publications: 'Publications & Presentations',
+    fullList: 'Full list on ORCID',
+    coAuthor: 'co-author',
+    present: 'Present',
+    generated: 'Generated',
+    location: SITE.location,
+    pubTypes: {} as Record<string, string>,
+    groups: ['Languages & Frameworks', 'Data & Infrastructure', 'Testing & Tooling', 'Domains'],
+  },
+  de: {
+    docTitle: 'Lebenslauf',
+    summary: 'Profil',
+    skills: 'Kenntnisse',
+    spoken: 'Sprachen',
+    experience: 'Berufserfahrung',
+    openSource: 'Open Source',
+    alsoMerged: 'Weitere Beiträge zu',
+    allProjects: 'Alle Projekte',
+    education: 'Ausbildung',
+    publications: 'Publikationen & Vorträge',
+    fullList: 'Vollständige Liste auf ORCID',
+    coAuthor: 'mit Koautoren',
+    present: 'heute',
+    generated: 'Erstellt im',
+    location: SITE.location.replace('Germany', 'Deutschland'),
+    pubTypes: { Paper: 'Fachartikel', Presentation: 'Vortrag', Poster: 'Poster' } as Record<string, string>,
+    groups: ['Programmierung', 'Daten & Infrastruktur', 'Testing & Tooling', 'Fachgebiete'],
+  },
+};
+
+// German CVs date entries as MM/YYYY ("04/2024 – heute"), built from the ISO
+// dates so they can never disagree with the English period.
+const monthYear = (iso: string) => `${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+const periodDe = (start: string, end: string | null) =>
+  `${monthYear(start)} – ${end ? monthYear(end) : ui.de.present}`;
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={s.section}>
@@ -123,23 +177,27 @@ function EntryHead({ title, date, org, place }: { title: string; date: string; o
 }
 
 // The home page's six skill categories, merged pairwise so the PDF spends
-// four lines on them. A category not listed here (renamed or new) gets a row
-// of its own rather than failing the build or dropping out.
-const skillGroups: { label: string; from: string[] }[] = [
-  { label: 'Languages & Frameworks', from: ['Programming Languages', 'Backend Frameworks'] },
-  { label: 'Data & Infrastructure', from: ['Databases & Caching', 'Infrastructure & DevOps'] },
-  { label: 'Testing & Tooling', from: ['Testing & Tooling'] },
-  { label: 'Domains', from: ['Core Domains'] },
+// four lines on them (labels in ui.<lang>.groups, same order). A category not
+// listed here (renamed or new) gets a row of its own rather than failing the
+// build or dropping out.
+const skillGroups: string[][] = [
+  ['Programming Languages', 'Backend Frameworks'],
+  ['Databases & Caching', 'Infrastructure & DevOps'],
+  ['Testing & Tooling'],
+  ['Core Domains'],
 ];
-const groupedSkills = [
-  ...skillGroups.map(({ label, from }) => ({
-    label,
-    skills: from.flatMap((title) => skillCategories.find((c) => c.title === title)?.skills ?? []),
-  })),
-  ...skillCategories
-    .filter((c) => !skillGroups.some((g) => g.from.includes(c.title)))
-    .map((c) => ({ label: c.title, skills: c.skills })),
-].filter((g) => g.skills.length > 0);
+const groupedSkills = (lang: ResumeLang) =>
+  [
+    ...skillGroups.map((from, i) => ({
+      label: ui[lang].groups[i],
+      skills: from.flatMap((title) => skillCategories.find((c) => c.title === title)?.skills ?? []),
+    })),
+    ...skillCategories
+      .filter((c) => !skillGroups.some((g) => g.includes(c.title)))
+      .map((c) => ({ label: c.title, skills: c.skills })),
+  ]
+    .filter((g) => g.skills.length > 0)
+    .map((g) => ({ ...g, skills: lang === 'de' ? g.skills.map((n) => skillNamesDe[n] ?? n) : g.skills }));
 
 // Standard abbreviations keep each degree on one line.
 const degreeShort: Record<string, string> = {
@@ -159,9 +217,31 @@ const selectedPublications = conferences
   .sort((a, b) => typeRank(a.types) - typeRank(b.types))
   .slice(0, 3);
 
-function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
+function ResumeDocument({ lang, generatedOn }: { lang: ResumeLang; generatedOn: Date }) {
+  const t = ui[lang];
+  const de = lang === 'de';
+  const profile = de ? resumeProfile.de : resumeProfile;
+  const jobs = experiences.map((exp) => {
+    // One German bullet per English bullet, or the build fails: a missing
+    // translation must not quietly ship a shorter German resume.
+    if (exp.de.description.length !== exp.description.length) {
+      throw new Error(`resume.ts: ${exp.company} (${exp.dateStart}) has ${exp.description.length} English bullets but ${exp.de.description.length} German`);
+    }
+    const company = de ? (exp.de.company ?? exp.company) : exp.company;
+    const team = de ? (exp.de.team ?? exp.team) : exp.team;
+    return {
+      key: `${exp.company}-${exp.dateStart}`,
+      title: de ? exp.de.role : exp.role,
+      date: de ? periodDe(exp.dateStart, exp.dateEnd) : exp.period,
+      org: team ? `${company} · ${team}` : company,
+      place: de ? exp.de.location : exp.location,
+      bullets: de ? exp.de.description : exp.description,
+    };
+  });
+  const locale = de ? 'de-DE' : 'en-US';
+
   const contacts: { label: string; href?: string }[] = [
-    { label: SITE.location },
+    { label: t.location },
     { label: SITE.email, href: `mailto:${SITE.email}` },
     { label: bareUrl(SITE.url), href: SITE.url },
     { label: bareUrl(SITE.github), href: SITE.github },
@@ -170,17 +250,17 @@ function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
 
   return (
     <Document
-      title={`${SITE.name} – Resume`}
+      title={`${SITE.name} – ${t.docTitle}`}
       author={SITE.name}
-      subject={resumeProfile.headline}
+      subject={profile.headline}
       keywords={skillCategories.flatMap((c) => c.skills).join(', ')}
       creator={SITE.url}
       producer={SITE.url}
-      language="en"
+      language={lang}
     >
       <Page size="A4" style={s.page}>
         <Text style={s.footerLeft} fixed>
-          Generated {generatedOn.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
+          {t.generated} {generatedOn.toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' })}
           {'  ·  '}
           {bareUrl(SITE.url)}/resume
         </Text>
@@ -192,7 +272,7 @@ function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
 
         <View style={s.header}>
           <Text style={s.name}>{SITE.name}</Text>
-          <Text style={s.headline}>{resumeProfile.headline}</Text>
+          <Text style={s.headline}>{profile.headline}</Text>
           <Text style={s.contacts}>
             {contacts.map((c, i) => (
               <Text key={c.label}>
@@ -203,35 +283,30 @@ function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
           </Text>
         </View>
 
-        <Section title="Summary">
-          <Text style={s.paragraph}>{resumeProfile.summary}</Text>
+        <Section title={t.summary}>
+          <Text style={s.paragraph}>{profile.summary}</Text>
         </Section>
 
-        <Section title="Skills">
-          {groupedSkills.map(({ label, skills }) => (
+        <Section title={t.skills}>
+          {groupedSkills(lang).map(({ label, skills }) => (
             <View key={label} style={s.skillRow}>
               <Text style={s.skillLabel}>{label}</Text>
               <Text style={s.skillValue}>{skills.join(', ')}</Text>
             </View>
           ))}
           <View style={s.skillRow}>
-            <Text style={s.skillLabel}>Spoken Languages</Text>
+            <Text style={s.skillLabel}>{t.spoken}</Text>
             <Text style={s.skillValue}>
-              {languages.map((l) => `${l.name} (${l.label}, ${l.cefr})`).join(', ')}
+              {languages.map((l) => (de ? `${l.de.name} (${l.de.label}, ${l.cefr})` : `${l.name} (${l.label}, ${l.cefr})`)).join(', ')}
             </Text>
           </View>
         </Section>
 
-        <Section title="Experience">
-          {experiences.map((exp) => (
-            <View key={`${exp.company}-${exp.dateStart}`} style={s.entry} wrap={false}>
-              <EntryHead
-                title={exp.role}
-                date={exp.period}
-                org={exp.team ? `${exp.company} · ${exp.team}` : exp.company}
-                place={exp.location}
-              />
-              {exp.description.map((item) => (
+        <Section title={t.experience}>
+          {jobs.map((job) => (
+            <View key={job.key} style={s.entry} wrap={false}>
+              <EntryHead title={job.title} date={job.date} org={job.org} place={job.place} />
+              {job.bullets.map((item) => (
                 <View key={item} style={s.bullet}>
                   <Text style={s.bulletDot}>•</Text>
                   <Text style={s.bulletText}>{item}</Text>
@@ -241,39 +316,40 @@ function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
           ))}
         </Section>
 
-        <Section title="Open Source">
+        <Section title={t.openSource}>
           {openSource.map((p) => (
             <Text key={p.name} style={s.item}>
               <Link src={p.url} style={[s.link, s.itemName]}>{p.name}</Link>
               {': '}
-              {p.description}
+              {de ? p.descriptionDe : p.description}
             </Text>
           ))}
           <Text style={s.item}>
-            <Text style={s.itemName}>Also merged to</Text>
+            <Text style={s.itemName}>{t.alsoMerged}</Text>
             {': '}
-            {openSourceAlso}. All projects:{' '}
+            {de ? openSourceAlsoDe : openSourceAlso}. {t.allProjects}:{' '}
             <Link src={`${SITE.url}/projects/`} style={s.link}>{bareUrl(SITE.url)}/projects</Link>
           </Text>
         </Section>
 
-        <Section title="Education">
+        <Section title={t.education}>
           {education.map((edu) => (
             <View key={edu.institution} style={s.entry} wrap={false}>
               {/* One line per degree: the institution sits on the title row. */}
               <View style={s.row}>
                 <Text style={s.title}>
-                  {degreeShort[edu.degree] ?? edu.degree} in {edu.field}
-                  <Text style={s.orgInline}>{'  ·  '}{edu.institution}</Text>
+                  {degreeShort[edu.degree] ?? edu.degree}
+                  {de ? ` ${edu.de.field}` : ` in ${edu.field}`}
+                  <Text style={s.orgInline}>{'  ·  '}{de ? edu.de.institution : edu.institution}</Text>
                 </Text>
-                <Text style={s.date}>{edu.period}</Text>
+                <Text style={s.date}>{de ? periodDe(edu.dateStart, edu.dateEnd) : edu.period}</Text>
               </View>
             </View>
           ))}
         </Section>
 
         {selectedPublications.length > 0 && (
-          <Section title="Publications & Presentations">
+          <Section title={t.publications}>
             {selectedPublications.map((pub) => (
               <Text key={pub.title} style={s.item}>
                 {/* The title links to the DOI: a printed DOI wraps badly and adds a line. */}
@@ -283,13 +359,13 @@ function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
                   <Text style={s.itemName}>{pub.title}</Text>
                 )}
                 {' · '}
-                {pub.types.join(' & ')}
+                {pub.types.map((type) => t.pubTypes[type] ?? type).join(' & ')}
                 {/^\d{4}$/.test(pub.year) ? `, ${pub.year}` : ''}
-                {pub.contributors.length > 1 ? ', co-author' : ''}
+                {pub.contributors.length > 1 ? `, ${t.coAuthor}` : ''}
               </Text>
             ))}
             <Text style={s.more}>
-              Full list on ORCID: <Link src={resumeProfile.orcid} style={s.link}>{bareUrl(resumeProfile.orcid)}</Link>
+              {t.fullList}: <Link src={resumeProfile.orcid} style={s.link}>{bareUrl(resumeProfile.orcid)}</Link>
             </Text>
           </Section>
         )}
@@ -298,6 +374,6 @@ function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
   );
 }
 
-export function renderResumePdf(generatedOn = new Date()): Promise<Buffer> {
-  return renderToBuffer(<ResumeDocument generatedOn={generatedOn} />);
+export function renderResumePdf(lang: ResumeLang = 'en', generatedOn = new Date()): Promise<Buffer> {
+  return renderToBuffer(<ResumeDocument lang={lang} generatedOn={generatedOn} />);
 }

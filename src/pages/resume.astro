@@ -50,14 +50,25 @@ const avatar = await getImage({ src: avatarSource, widths: [160, 320], format: '
             </div>
           </div>
         </div>
-        <a
-          href="/assets/resume.pdf"
-          download
-          class="inline-flex items-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90 px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shrink-0"
-        >
-          <Download className="h-4 w-4" aria-hidden="true" />
-          Download PDF
-        </a>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <a
+            href="/assets/resume.pdf"
+            download
+            class="inline-flex items-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90 px-5 py-2.5 rounded-lg text-sm font-medium transition-colors"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Download PDF
+          </a>
+          <a
+            href="/assets/lebenslauf.pdf"
+            download
+            hreflang="de"
+            class="inline-flex items-center gap-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground px-4 py-2.5 rounded-lg text-sm font-medium transition-colors"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            German PDF
+          </a>
+        </div>
       </div>
 
       <div class="grid lg:grid-cols-3 gap-8">

@@ -1,7 +1,9 @@
 // Single source of truth for all resume data.
 // Imported by: Experience.tsx, Education.tsx, Skills.tsx, resume.astro, and
-// the build-time PDF at /assets/resume.pdf (lib/resumePdf.tsx), so the page
-// and the download never disagree on a fact. The PDF is a one-page selection:
+// the build-time PDFs at /assets/resume.pdf and /assets/lebenslauf.pdf
+// (lib/resumePdf.tsx), so the page and the downloads never disagree on a fact.
+// The German PDF's text sits next to the English in `de` fields; every entry
+// needs one (the type requires it), so change both together. The PDF is a one-page selection:
 // it groups the home page's skill categories, shows three publications and
 // adds the openSource picks, while /resume shows everything.
 
@@ -20,6 +22,14 @@ export const resumeProfile = {
     'Works mainly in Python (FastAPI, Pydantic), Docker and GitHub Actions; 400+ merged pull requests across 45+ ' +
     'open-source repositories.',
   orcid: 'https://orcid.org/0009-0006-2228-8123',
+  de: {
+    headline: 'Software Engineer · Backend, Infrastruktur & KI-Tools',
+    summary:
+      'Software Engineer im Galaxy-Europe-Team der Universität Freiburg: Backend-Services, Infrastruktur und ' +
+      'KI-Tools für usegalaxy.eu, den meistgenutzten öffentlichen Galaxy-Server (über 93 Mio. Jobs im Jahr 2025). ' +
+      'Schwerpunkte: Python (FastAPI, Pydantic), Docker und GitHub Actions; über 400 gemergte Pull Requests in ' +
+      'mehr als 45 Open-Source-Repositories.',
+  },
 };
 
 export interface ExperienceItem {
@@ -33,6 +43,8 @@ export interface ExperienceItem {
   /** Team or department, shown after the company on the PDF. */
   team?: string;
   description: string[];
+  /** German PDF text; `description` needs one bullet per English bullet. */
+  de: { role: string; company?: string; location: string; team?: string; description: string[] };
 }
 
 export const experiences: ExperienceItem[] = [
@@ -51,6 +63,17 @@ export const experiences: ExperienceItem[] = [
       'Added credential and secret handling for Galaxy tools and automated syncing of installed tools with upstream.',
       'Hardened GitHub Actions pipelines against untrusted pull requests with least-privilege tokens and isolated jobs.',
     ],
+    de: {
+      role: 'Software Engineer',
+      company: 'Universität Freiburg',
+      location: 'Freiburg',
+      description: [
+        'Entwicklung von Backend-Services und Infrastruktur für usegalaxy.eu (über 93 Mio. Jobs im Jahr 2025).',
+        'Fünf KI-Tools auf usegalaxy.eu bereitgestellt (ChatGPT, FLUX, WhisperX, LLM Hub und ein RAG-Retriever), Betreuung der gehosteten Modelle; 2025 Vortrag über den Betrieb lokal gehosteter LLMs mit Galaxy.',
+        'Zugangsdaten- und Secret-Verwaltung für Galaxy-Tools und automatischen Tool-Abgleich mit Upstream umgesetzt.',
+        'GitHub-Actions-Pipelines gegen fremde Pull Requests abgesichert: Tokens mit minimalen Rechten, isolierte Jobs.',
+      ],
+    },
   },
   {
     role: "Master's Thesis & Student Assistant (Software)",
@@ -63,6 +86,14 @@ export const experiences: ExperienceItem[] = [
     description: [
       "Built an automatic CT scanning system in Python and ROS for industrial metrology as a master's thesis, including control of the metrology hardware, then continued on it as a student assistant.",
     ],
+    de: {
+      role: 'Masterarbeit & studentische Hilfskraft (Software)',
+      location: 'Deggendorf',
+      team: 'Anwendungszentrum CT in der Messtechnik',
+      description: [
+        'Masterarbeit: automatisches CT-Scansystem in Python und ROS für die industrielle Messtechnik entwickelt, einschließlich der Ansteuerung der Messhardware; anschließend als studentische Hilfskraft weitergeführt.',
+      ],
+    },
   },
   {
     role: 'Working Student – IoT & Embedded Systems',
@@ -74,6 +105,11 @@ export const experiences: ExperienceItem[] = [
     description: [
       'Designed IoT and embedded-systems projects and wrote technical articles on them for digispark.ir.',
     ],
+    de: {
+      role: 'Werkstudent – IoT & Embedded Systems',
+      location: 'Remote',
+      description: ['IoT- und Embedded-Projekte entworfen und Fachartikel dazu für digispark.ir geschrieben.'],
+    },
   },
   {
     role: 'Freelance Developer',
@@ -85,6 +121,14 @@ export const experiences: ExperienceItem[] = [
     description: [
       'Built websites (PHP, JavaScript, WordPress), Cordova Android apps and Arduino and Raspberry Pi devices for clients.',
     ],
+    de: {
+      role: 'Freiberuflicher Entwickler',
+      company: 'Freiberuflich',
+      location: 'Remote',
+      description: [
+        'Websites (PHP, JavaScript, WordPress), Cordova-Android-Apps und Arduino-/Raspberry-Pi-Geräte für Kunden gebaut.',
+      ],
+    },
   },
 ];
 
@@ -100,6 +144,8 @@ export interface EducationItem {
   dateEnd: string;
   note?: string;
   description?: string;
+  /** German PDF text. The degree keeps its official name. */
+  de: { field: string; institution: string };
 }
 
 export const education: EducationItem[] = [
@@ -114,6 +160,8 @@ export const education: EducationItem[] = [
     note: 'Thesis: Automatic CT Scan System with ROS & Python',
     description:
       'Focused on robotics, embedded systems, and industrial automation. Thesis on automatic CT scan system using ROS and Python for Fraunhofer.',
+    // An English-taught programme: its official name is the English one.
+    de: { field: 'Mechatronic and Cyber-Physical Systems', institution: 'Technische Hochschule Deggendorf' },
   },
   {
     degree: 'Bachelor of Science',
@@ -125,6 +173,7 @@ export const education: EducationItem[] = [
     dateEnd: '2021-02',
     description:
       'Strong foundation in engineering principles, CAD/CAM, thermodynamics, and manufacturing processes.',
+    de: { field: 'Maschinenbau', institution: 'Universität Kashan' },
   },
 ];
 
@@ -169,6 +218,15 @@ export const skillCategories: SkillCategory[] = [
   },
 ];
 
+// German names for the German PDF. Tool and language names (Python, Docker...)
+// are the same in German, so only these need one.
+export const skillNamesDe: Record<string, string> = {
+  'REST API Design': 'REST-API-Design',
+  'AI/LLM Tooling': 'KI-/LLM-Tooling',
+  Bioinformatics: 'Bioinformatik',
+  'Image Processing': 'Bildverarbeitung',
+};
+
 // ─────────────────────────────────────────────────────────────
 // Resume sidebar: tiered skills replacing the animated progress bars (C1).
 // Tiers communicate real signal without fake percentages.
@@ -201,12 +259,13 @@ export interface Language {
   name: string;
   cefr: CefrLevel;
   label: string;
+  de: { name: string; label: string };
 }
 
 export const languages: Language[] = [
-  { name: 'Persian', cefr: 'C2', label: 'Native' },
-  { name: 'English', cefr: 'C1', label: 'Professional' },
-  { name: 'German', cefr: 'B1', label: 'Intermediate' },
+  { name: 'Persian', cefr: 'C2', label: 'Native', de: { name: 'Persisch', label: 'Muttersprache' } },
+  { name: 'English', cefr: 'C1', label: 'Professional', de: { name: 'Englisch', label: 'fließend' } },
+  { name: 'German', cefr: 'B1', label: 'Intermediate', de: { name: 'Deutsch', label: 'gute Kenntnisse' } },
 ];
 
 // ─────────────────────────────────────────────────────────────
@@ -249,6 +308,7 @@ export interface OpenSourceItem {
   name: string;
   url: string;
   description: string;
+  descriptionDe: string;
 }
 
 export const openSource: OpenSourceItem[] = [
@@ -257,15 +317,21 @@ export const openSource: OpenSourceItem[] = [
     url: 'https://github.com/usegalaxy-eu/galaxy-social',
     description:
       'Built the Galaxy community\'s pull-request-driven publishing tool for Mastodon, Bluesky, LinkedIn and Matrix (75+ merged PRs).',
+    descriptionDe:
+      'Pull-Request-basiertes Publishing-Tool der Galaxy-Community für Mastodon, Bluesky, LinkedIn und Matrix entwickelt (über 75 gemergte PRs).',
   },
   {
     name: 'ERGA EAR bot',
     url: 'https://github.com/ERGA-consortium/EARs',
     description:
       'Automated the review of genome assembly reports for the European Reference Genome Atlas: PDF parsing, reviewer assignment and Slack alerts (50+ merged PRs).',
+    descriptionDe:
+      'Prüfung von Genome-Assembly-Reports für den European Reference Genome Atlas automatisiert: PDF-Parsing, Zuweisung der Gutachter und Slack-Benachrichtigungen (über 50 gemergte PRs).',
   },
 ];
 
 // The rest of the selection, as one line.
 export const openSourceAlso =
   'Galaxy (48+ PRs), the Galaxy tool-review bot, planemo, gxformat2, the Galaxy Training Material, PyGithub, CCXT and conda-forge';
+export const openSourceAlsoDe =
+  'Galaxy (über 48 PRs), dem Galaxy-Tool-Review-Bot, planemo, gxformat2, dem Galaxy Training Material, PyGithub, CCXT und conda-forge';

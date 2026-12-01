@@ -93,3 +93,19 @@ describe('resumeSkillTiers', () => {
     }
   });
 });
+
+describe('German resume text (de fields)', () => {
+  it('has one German bullet per English bullet for each experience', () => {
+    for (const exp of experiences) {
+      expect(exp.de.description, `${exp.company} ${exp.dateStart}`).toHaveLength(exp.description.length);
+      expect(exp.de.role).toBeTruthy();
+    }
+  });
+
+  it('names every degree field and institution in German', () => {
+    for (const edu of education) {
+      expect(edu.de.field).toBeTruthy();
+      expect(edu.de.institution).toBeTruthy();
+    }
+  });
+});
