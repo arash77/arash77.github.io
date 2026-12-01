@@ -16,7 +16,7 @@ export const SITE = {
   name: 'Arash Kadkhodaei',
   title: 'Arash Kadkhodaei – Software Engineer',
   description:
-    'Software Engineer at Freiburg University, specializing in Python, backend development, and Galaxy Project bioinformatics tooling.',
+    'Software Engineer at the University of Freiburg, specializing in Python, backend development, and Galaxy Project bioinformatics tooling.',
   url: 'https://kadkhodaei.de',
   author: 'Arash Kadkhodaei',
   email: 'arash@kadkhodaei.de',
