@@ -117,7 +117,6 @@ const ui = {
     generated: 'Generated',
     location: SITE.location,
     pubTypes: {} as Record<string, string>,
-    groups: ['Languages & Frameworks', 'Data & Infrastructure', 'Testing & Tooling', 'Domains'],
   },
   de: {
     docTitle: 'Lebenslauf',
@@ -133,10 +132,9 @@ const ui = {
     fullList: 'Vollständige Liste auf ORCID',
     coAuthor: 'mit Koautoren',
     present: 'heute',
-    generated: 'Erstellt im',
+    generated: 'Stand:',
     location: SITE.location.replace('Germany', 'Deutschland'),
     pubTypes: { Paper: 'Fachartikel', Presentation: 'Vortrag', Poster: 'Poster' } as Record<string, string>,
-    groups: ['Programmierung', 'Daten & Infrastruktur', 'Testing & Tooling', 'Fachgebiete'],
   },
 };
 
@@ -177,23 +175,23 @@ function EntryHead({ title, date, org, place }: { title: string; date: string; o
 }
 
 // The home page's six skill categories, merged pairwise so the PDF spends
-// four lines on them (labels in ui.<lang>.groups, same order). A category not
-// listed here (renamed or new) gets a row of its own rather than failing the
-// build or dropping out.
-const skillGroups: string[][] = [
-  ['Programming Languages', 'Backend Frameworks'],
-  ['Databases & Caching', 'Infrastructure & DevOps'],
-  ['Testing & Tooling'],
-  ['Core Domains'],
+// four lines on them. A category not listed here (renamed or new) gets a row
+// of its own, under its English title, rather than failing the build or
+// dropping out -- add it here to give it a German label.
+const skillGroups: { label: Record<ResumeLang, string>; from: string[] }[] = [
+  { label: { en: 'Languages & Frameworks', de: 'Programmierung' }, from: ['Programming Languages', 'Backend Frameworks'] },
+  { label: { en: 'Data & Infrastructure', de: 'Daten & Infrastruktur' }, from: ['Databases & Caching', 'Infrastructure & DevOps'] },
+  { label: { en: 'Testing & Tooling', de: 'Testing & Tooling' }, from: ['Testing & Tooling'] },
+  { label: { en: 'Domains', de: 'Fachgebiete' }, from: ['Core Domains'] },
 ];
 const groupedSkills = (lang: ResumeLang) =>
   [
-    ...skillGroups.map((from, i) => ({
-      label: ui[lang].groups[i],
+    ...skillGroups.map(({ label, from }) => ({
+      label: label[lang],
       skills: from.flatMap((title) => skillCategories.find((c) => c.title === title)?.skills ?? []),
     })),
     ...skillCategories
-      .filter((c) => !skillGroups.some((g) => g.includes(c.title)))
+      .filter((c) => !skillGroups.some((g) => g.from.includes(c.title)))
       .map((c) => ({ label: c.title, skills: c.skills })),
   ]
     .filter((g) => g.skills.length > 0)
@@ -222,8 +220,9 @@ function ResumeDocument({ lang, generatedOn }: { lang: ResumeLang; generatedOn: 
   const de = lang === 'de';
   const profile = de ? resumeProfile.de : resumeProfile;
   const jobs = experiences.map((exp) => {
-    // One German bullet per English bullet, or the build fails: a missing
-    // translation must not quietly ship a shorter German resume.
+    // One German bullet per English bullet, or the build fails -- both PDFs,
+    // since they render from the same list: a missing translation must not
+    // quietly ship a shorter German resume.
     if (exp.de.description.length !== exp.description.length) {
       throw new Error(`resume.ts: ${exp.company} (${exp.dateStart}) has ${exp.description.length} English bullets but ${exp.de.description.length} German`);
     }
@@ -253,7 +252,7 @@ function ResumeDocument({ lang, generatedOn }: { lang: ResumeLang; generatedOn: 
       title={`${SITE.name} – ${t.docTitle}`}
       author={SITE.name}
       subject={profile.headline}
-      keywords={skillCategories.flatMap((c) => c.skills).join(', ')}
+      keywords={groupedSkills(lang).flatMap((g) => g.skills).join(', ')}
       creator={SITE.url}
       producer={SITE.url}
       language={lang}

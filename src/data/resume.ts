@@ -26,9 +26,9 @@ export const resumeProfile = {
     headline: 'Software Engineer · Backend, Infrastruktur & KI-Tools',
     summary:
       'Software Engineer im Galaxy-Europe-Team der Universität Freiburg: Backend-Services, Infrastruktur und ' +
-      'KI-Tools für usegalaxy.eu, den meistgenutzten öffentlichen Galaxy-Server (über 93 Mio. Jobs im Jahr 2025). ' +
-      'Schwerpunkte: Python (FastAPI, Pydantic), Docker und GitHub Actions; über 400 gemergte Pull Requests in ' +
-      'mehr als 45 Open-Source-Repositories.',
+      'KI-Tools für usegalaxy.eu, den meistgenutzten öffentlichen Galaxy-Server (über 93 Mio. Rechenjobs im Jahr 2025). ' +
+      'Schwerpunkte: Python (FastAPI, Pydantic), Docker und GitHub Actions; 400+ gemergte Pull Requests in ' +
+      '45+ Open-Source-Repositories.',
   },
 };
 
@@ -67,9 +67,10 @@ export const experiences: ExperienceItem[] = [
       role: 'Software Engineer',
       company: 'Universität Freiburg',
       location: 'Freiburg',
+      team: 'Galaxy Europe',
       description: [
-        'Entwicklung von Backend-Services und Infrastruktur für usegalaxy.eu (über 93 Mio. Jobs im Jahr 2025).',
-        'Fünf KI-Tools auf usegalaxy.eu bereitgestellt (ChatGPT, FLUX, WhisperX, LLM Hub und ein RAG-Retriever), Betreuung der gehosteten Modelle; 2025 Vortrag über den Betrieb lokal gehosteter LLMs mit Galaxy.',
+        'Entwicklung von Backend-Services und Infrastruktur für usegalaxy.eu (über 93 Mio. Rechenjobs im Jahr 2025).',
+        'Fünf KI-Tools auf usegalaxy.eu bereitgestellt (ChatGPT, FLUX, WhisperX, LLM Hub und ein RAG-Retriever) und deren Modelle aktuell gehalten; 2025 Vortrag über den Betrieb lokal gehosteter LLMs mit Galaxy.',
         'Zugangsdaten- und Secret-Verwaltung für Galaxy-Tools und automatischen Tool-Abgleich mit Upstream umgesetzt.',
         'GitHub-Actions-Pipelines gegen fremde Pull Requests abgesichert: Tokens mit minimalen Rechten, isolierte Jobs.',
       ],
@@ -123,10 +124,10 @@ export const experiences: ExperienceItem[] = [
     ],
     de: {
       role: 'Freiberuflicher Entwickler',
-      company: 'Freiberuflich',
+      company: 'Selbstständig',
       location: 'Remote',
       description: [
-        'Websites (PHP, JavaScript, WordPress), Cordova-Android-Apps und Arduino-/Raspberry-Pi-Geräte für Kunden gebaut.',
+        'Websites (PHP, JavaScript, WordPress), Cordova-Android-Apps und Arduino-/Raspberry-Pi-Geräte entwickelt.',
       ],
     },
   },
@@ -219,7 +220,8 @@ export const skillCategories: SkillCategory[] = [
 ];
 
 // German names for the German PDF. Tool and language names (Python, Docker...)
-// are the same in German, so only these need one.
+// are the same in German, so only these need one; a new descriptive skill
+// ("Machine Learning") needs an entry here or it appears in English.
 export const skillNamesDe: Record<string, string> = {
   'REST API Design': 'REST-API-Design',
   'AI/LLM Tooling': 'KI-/LLM-Tooling',
@@ -318,7 +320,7 @@ export const openSource: OpenSourceItem[] = [
     description:
       'Built the Galaxy community\'s pull-request-driven publishing tool for Mastodon, Bluesky, LinkedIn and Matrix (75+ merged PRs).',
     descriptionDe:
-      'Pull-Request-basiertes Publishing-Tool der Galaxy-Community für Mastodon, Bluesky, LinkedIn und Matrix entwickelt (über 75 gemergte PRs).',
+      'Pull-Request-basiertes Publishing-Tool der Galaxy-Community für Mastodon, Bluesky, LinkedIn und Matrix entwickelt (75+ gemergte PRs).',
   },
   {
     name: 'ERGA EAR bot',
@@ -326,7 +328,7 @@ export const openSource: OpenSourceItem[] = [
     description:
       'Automated the review of genome assembly reports for the European Reference Genome Atlas: PDF parsing, reviewer assignment and Slack alerts (50+ merged PRs).',
     descriptionDe:
-      'Prüfung von Genome-Assembly-Reports für den European Reference Genome Atlas automatisiert: PDF-Parsing, Zuweisung der Gutachter und Slack-Benachrichtigungen (über 50 gemergte PRs).',
+      'Prüfung von Genome-Assembly-Reports für den European Reference Genome Atlas automatisiert: PDF-Parsing, Zuweisung der Gutachter und Slack-Benachrichtigungen (50+ gemergte PRs).',
   },
 ];
 
@@ -334,4 +336,4 @@ export const openSource: OpenSourceItem[] = [
 export const openSourceAlso =
   'Galaxy (48+ PRs), the Galaxy tool-review bot, planemo, gxformat2, the Galaxy Training Material, PyGithub, CCXT and conda-forge';
 export const openSourceAlsoDe =
-  'Galaxy (über 48 PRs), dem Galaxy-Tool-Review-Bot, planemo, gxformat2, dem Galaxy Training Material, PyGithub, CCXT und conda-forge';
+  'Galaxy (48+ PRs), dem Galaxy-Tool-Review-Bot, planemo, gxformat2, dem Galaxy Training Material, PyGithub, CCXT und conda-forge';

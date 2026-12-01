@@ -5,6 +5,7 @@ import {
   skillCategories,
   resumeSkillTiers,
   conferences,
+  skillNamesDe,
 } from '@/data/resume';
 
 describe('experiences', () => {
@@ -99,7 +100,14 @@ describe('German resume text (de fields)', () => {
     for (const exp of experiences) {
       expect(exp.de.description, `${exp.company} ${exp.dateStart}`).toHaveLength(exp.description.length);
       expect(exp.de.role).toBeTruthy();
+      // An English team name with no German one would leak into the German PDF.
+      if (exp.team) expect(exp.de.team, `${exp.company}: de.team`).toBeTruthy();
     }
+  });
+
+  it('has no stale keys in skillNamesDe', () => {
+    const all = new Set(skillCategories.flatMap((c) => c.skills));
+    for (const name of Object.keys(skillNamesDe)) expect(all, name).toContain(name);
   });
 
   it('names every degree field and institution in German', () => {
