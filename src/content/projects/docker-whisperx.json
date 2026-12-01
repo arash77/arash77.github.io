@@ -1,0 +1,12 @@
+{
+  "title": "WhisperX Docker Containerization",
+  "description": "The contributor maintained and optimized the Docker image for WhisperX, a high-performance speech recognition and alignment tool. They managed complex AI dependencies, including CUDA-compatible PyTorch libraries and NLTK data resources, to ensure stable deployment on the Galaxy platform. These updates resolved runtime errors in the alignment process and kept the environment current with the latest software releases.",
+  "category": "UseGalaxy.eu",
+  "links": [
+    { "label": "Repository", "url": "https://github.com/usegalaxy-eu/docker-whisperx" },
+    { "label": "PRs (2)", "url": "https://github.com/usegalaxy-eu/docker-whisperx/pulls?q=is%3Apr+author%3Aarash77+is%3Amerged" }
+  ],
+  "tags": ["Docker", "Python", "Machine Learning", "Galaxy", "Automation"],
+  "featured": false,
+  "order": 99
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Galaxy Workflow Format Converter",
+  "description": "The contributor enhanced the Galaxy workflow conversion library by implementing a configurable option for handling step positioning during format translation. This feature allows for the preservation of unset positions, preventing the automatic generation of arbitrary layout coordinates in the native format. These improvements provide developers with greater control over workflow metadata and user interface rendering.",
+  "category": "Other",
+  "links": [
+    { "label": "Repository", "url": "https://github.com/galaxyproject/gxformat2" },
+    { "label": "PRs (1)", "url": "https://github.com/galaxyproject/gxformat2/pulls?q=is%3Apr+author%3Aarash77+is%3Amerged" }
+  ],
+  "tags": ["Python", "Galaxy", "Bioinformatics", "Data Conversion", "Workflow Automation"],
+  "featured": false,
+  "order": 99
+}

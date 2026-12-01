@@ -1,0 +1,12 @@
+{
+  "title": "Galaxy History Evaluator",
+  "description": "The contributor restored and enhanced the Galaxy History Evaluator to ensure compatibility with modern Galaxy instances by updating history retrieval mechanisms. They implemented features for tutors to compare user histories against reference workflows, facilitating automated assessment of bioinformatics training sessions.",
+  "category": "Other",
+  "links": [
+    { "label": "Repository", "url": "https://github.com/StreetScienceCommunity/ghevaluator" },
+    { "label": "PRs (1)", "url": "https://github.com/StreetScienceCommunity/ghevaluator/pulls?q=is%3Apr+author%3Aarash77+is%3Amerged" }
+  ],
+  "tags": ["Galaxy", "Bioinformatics", "Automation", "Testing", "Python"],
+  "featured": false,
+  "order": 99
+}
