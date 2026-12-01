@@ -1,0 +1,12 @@
+{
+  "title": "Planemo Autoupdate Manager",
+  "description": "Tuned the Planemo autoupdate bot that opens tool-version bump PRs across Galaxy tool repositories: new tools-iuc PRs now get an \"autobump\" label so they are easy to filter, and bgruening/galaxytools was dropped from the matrix because gxy-tool-bot now updates it, which ended duplicate PRs for the same tools.",
+  "category": "Galaxy Core",
+  "links": [
+    { "label": "Repository", "url": "https://github.com/planemo-autoupdate/autoupdate" },
+    { "label": "PRs (2)", "url": "https://github.com/planemo-autoupdate/autoupdate/pulls?q=is%3Apr+author%3Aarash77+is%3Amerged" }
+  ],
+  "tags": ["Python", "Automation", "CI/CD", "GitHub Actions", "Bioinformatics"],
+  "featured": false,
+  "order": 99
+}

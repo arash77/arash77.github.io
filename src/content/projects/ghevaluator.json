@@ -1,0 +1,12 @@
+{
+  "title": "Galaxy History Evaluator",
+  "description": "Revived the Galaxy History Evaluator, which every run on usegalaxy.eu had broken: it now reads histories through the API without creating anything in Galaxy, matches steps by their inputs instead of by order, and can compare trainees' histories against a reference history so tutors can evaluate a whole training session.",
+  "category": "Galaxy Training",
+  "links": [
+    { "label": "Repository", "url": "https://github.com/StreetScienceCommunity/ghevaluator" },
+    { "label": "PRs (1)", "url": "https://github.com/StreetScienceCommunity/ghevaluator/pulls?q=is%3Apr+author%3Aarash77+is%3Amerged" }
+  ],
+  "tags": ["Galaxy", "Bioinformatics", "Automation", "Testing", "Python"],
+  "featured": false,
+  "order": 99
+}
