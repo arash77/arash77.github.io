@@ -2,3 +2,9 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+
+# GHSA-px8p-9vwx-vf98 (Dependabot #72): satori's @shuding/opentype.js pins
+# fflate 0.7.3, whose unzipSync can loop on malformed ZIP64 input. 0.7.5 is the
+# patched release of the same minor. Drop this once satori ships a fixed pin.
+overrides:
+  fflate@>=0.7.0 <0.7.5: 0.7.5
