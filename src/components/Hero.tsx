@@ -37,12 +37,11 @@ export default function Hero({ avatar }: Props) {
                 <img
                   src={avatar.src}
                   srcSet={avatar.srcSet}
-                  sizes="(min-width: 1024px) 392px, 308px"
+                  sizes="(min-width: 1024px) 224px, 176px"
                   alt={SITE.name}
                   width={220}
                   height={220}
                   className="w-full h-full object-cover"
-                  style={{ objectPosition: '81% 26%', transform: 'scale(1.75)', transformOrigin: '81% 26%' }}
                   loading="eager"
                   fetchPriority="high"
                 />

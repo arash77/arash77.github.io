@@ -14,8 +14,8 @@ import avatarSource from '../assets/img/avatar.jpg';
 // are then ready (or, coming back up from below, already complete) when they
 // appear, and the scroll thread does not have to wait for them.
 
-// The avatar shows at 176/224px, zoomed 1.75x inside its circle (Hero.tsx):
-// sized for that and its pixel density instead of the 1200px original.
+// The avatar shows at 176/224px inside its circle (Hero.tsx):
+// sized for that and its pixel density instead of the original.
 const avatar = await getImage({ src: avatarSource, widths: [320, 640, 960], format: 'avif' });
 ---
 

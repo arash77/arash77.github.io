@@ -61,8 +61,6 @@ export const GET: APIRoute = async () => {
 
     // Main row: avatar + text
     h('div', { style: { display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '72px' } },
-      // Replicate Hero scale(1.75) / transformOrigin:'81% 26%' without CSS transforms:
-      // container 210×210 clips the oversized (368×368) image shifted so the 81%/26% point stays centered
       h('div', {
         style: {
           width: '210px', height: '210px', borderRadius: '9999px', flexShrink: 0,
@@ -70,8 +68,8 @@ export const GET: APIRoute = async () => {
         },
       },
         h('img', {
-          src: avatarData, width: 367, height: 551,
-          style: { position: 'absolute', left: '-128px', top: '-89px', width: '367px', height: '551px' },
+          src: avatarData, width: 210, height: 210,
+          style: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' },
         }),
       ),
       // Text stack — specialty leads, name follows
