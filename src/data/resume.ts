@@ -1,5 +1,17 @@
 // Single source of truth for all resume data.
-// Imported by: Experience.tsx, Education.tsx, Skills.tsx, resume.astro
+// Imported by: Experience.tsx, Education.tsx, Skills.tsx, resume.astro, and
+// the build-time PDF at /assets/resume.pdf (lib/resumePdf.tsx), so the page
+// and the download can never disagree.
+
+// Header and summary shared by /resume and the PDF.
+export const resumeProfile = {
+  title: 'Software Engineer',
+  summary:
+    'Software Engineer with expertise in Python, FastAPI, and backend systems. Contributing to the ' +
+    'Galaxy Project at the University of Freiburg. Background in Mechatronics from Deggendorf Institute of Technology. ' +
+    'Passionate about clean code, open-source, and building reliable systems.',
+  orcid: 'https://orcid.org/0009-0006-2228-8123',
+};
 
 export interface ExperienceItem {
   role: string;
@@ -87,7 +99,7 @@ export const education: EducationItem[] = [
     field: 'Mechatronic and Cyber-Physical Systems',
     institution: 'Deggendorf Institute of Technology',
     location: 'Deggendorf, Germany',
-    period: '2021 – 2024',
+    period: 'Oct 2021 – Mar 2024',
     dateStart: '2021-10',
     dateEnd: '2024-03',
     note: 'Thesis: Automatic CT Scan System with ROS & Python',
@@ -99,7 +111,7 @@ export const education: EducationItem[] = [
     field: 'Mechanical Engineering',
     institution: 'University of Kashan',
     location: 'Kashan, Iran',
-    period: '2016 – 2021',
+    period: 'Sep 2016 – Feb 2021',
     dateStart: '2016-09',
     dateEnd: '2021-02',
     description:
@@ -206,3 +218,16 @@ export interface Conference {
 }
 
 export const conferences: Conference[] = conferencesData as Conference[];
+
+// Shortens long author lists while keeping the site owner visible:
+// "A; B; C; et al." or "A; B; ...; Arash Kadkhodaei; et al.".
+export const isSiteOwner = (name: string) => name.toLowerCase().includes('arash kadkhodaei');
+
+export function formatContributors(contributors: string[]): string[] {
+  if (contributors.length <= 5) return contributors;
+  const userIndex = contributors.findIndex(isSiteOwner);
+  if (userIndex >= 3) {
+    return [...contributors.slice(0, 2), '...', contributors[userIndex], 'et al.'];
+  }
+  return [...contributors.slice(0, 3), 'et al.'];
+}
