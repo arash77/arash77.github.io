@@ -7,4 +7,4 @@ allowBuilds:
 # fflate 0.7.3, whose unzipSync can loop on malformed ZIP64 input. 0.7.5 is the
 # patched release of the same minor. Drop this once satori ships a fixed pin.
 overrides:
-  fflate@>=0.7.0 <0.7.5: 0.7.5
+  fflate@>=0.7.0 <0.7.5: 0.8.3
