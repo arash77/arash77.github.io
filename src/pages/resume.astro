@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { experiences, education, languages, resumeSkillTiers, conferences } from '../data/resume';
+import { experiences, education, languages, resumeSkillTiers, conferences, resumeProfile, formatContributors, isSiteOwner } from '../data/resume';
+import { SITE } from '@/lib/utils';
 import { Download, MapPin, Mail, Briefcase, GraduationCap, BookOpen, FileText, ExternalLink, User, Globe, Code } from 'lucide-react';
 import { IconGithub, IconLinkedin, IconOrcid } from '../components/BrandIcons';
 import { getImage } from 'astro:assets';
@@ -9,28 +10,6 @@ import avatarSource from '../assets/img/avatar.jpg';
 // Shown at 80px, zoomed 1.75x inside its circle.
 const avatar = await getImage({ src: avatarSource, widths: [160, 320], format: 'avif' });
 
-function formatContributors(contributors: string[]) {
-  const isUser = (name: string) => name.toLowerCase().includes('arash kadkhodaei');
-  
-  if (contributors.length <= 5) {
-    return contributors;
-  }
-  
-  const userIndex = contributors.findIndex(isUser);
-  if (userIndex !== -1) {
-    if (userIndex < 3) {
-      return [...contributors.slice(0, 3), 'et al.'];
-    } else {
-      return [
-        ...contributors.slice(0, 2),
-        '...',
-        contributors[userIndex],
-        'et al.'
-      ];
-    }
-  }
-  return [...contributors.slice(0, 3), 'et al.'];
-}
 ---
 
 <Layout
@@ -60,10 +39,10 @@ function formatContributors(contributors: string[]) {
           </div>
           <div>
             <h1 class="text-3xl font-bold">Arash Kadkhodaei</h1>
-            <p class="text-muted-foreground font-medium">Software Engineer</p>
+            <p class="text-muted-foreground font-medium">{resumeProfile.title}</p>
             <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-muted-foreground">
-              <span class="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />Freiburg, Germany</span>
-              <a href="mailto:arash@kadkhodaei.de" class="flex items-center gap-1 hover:text-primary"><Mail className="h-3.5 w-3.5" aria-hidden="true" />arash@kadkhodaei.de</a>
+              <span class="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{SITE.location}</span>
+              <a href={`mailto:${SITE.email}`} class="flex items-center gap-1 hover:text-primary"><Mail className="h-3.5 w-3.5" aria-hidden="true" />{SITE.email}</a>
               <a href="https://github.com/arash77" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 hover:text-primary"><IconGithub className="h-3.5 w-3.5" aria-hidden="true" />arash77</a>
               <a href="https://linkedin.com/in/kadarash" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 hover:text-primary"><IconLinkedin className="h-3.5 w-3.5" aria-hidden="true" />kadarash</a>
             </div>
@@ -90,11 +69,7 @@ function formatContributors(contributors: string[]) {
               <User className="h-4 w-4" aria-hidden="true" />
               Summary
             </h2>
-            <p class="text-sm text-muted-foreground leading-relaxed">
-              Software Engineer with expertise in Python, FastAPI, and backend systems. Contributing to the
-              Galaxy Project at the University of Freiburg. Background in Mechatronics from Deggendorf Institute of Technology.
-              Passionate about clean code, open-source, and building reliable systems.
-            </p>
+            <p class="text-sm text-muted-foreground leading-relaxed">{resumeProfile.summary}</p>
           </section>
 
           <!-- Languages -->
@@ -205,7 +180,7 @@ function formatContributors(contributors: string[]) {
                 Publications & Presentations
               </span>
               <a
-                href="https://orcid.org/0009-0006-2228-8123"
+                href={resumeProfile.orcid}
                 target="_blank"
                 rel="noopener noreferrer"
                 class="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors font-sans normal-case tracking-normal"
@@ -233,7 +208,7 @@ function formatContributors(contributors: string[]) {
                     </div>
                     <p class="text-xs text-muted-foreground mb-2">
                       {formatContributors(pub.contributors).map((c, i) => {
-                        const isUser = c.toLowerCase().includes('arash kadkhodaei');
+                        const isUser = isSiteOwner(c);
                         const isSpecial = c === '...' || c === 'et al.';
                         return (
                           <>

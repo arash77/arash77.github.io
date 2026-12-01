@@ -1,5 +1,17 @@
 // Single source of truth for all resume data.
-// Imported by: Experience.tsx, Education.tsx, Skills.tsx, resume.astro
+// Imported by: Experience.tsx, Education.tsx, Skills.tsx, resume.astro, and
+// the build-time PDF at /assets/resume.pdf (lib/resumePdf.tsx), so the page
+// and the download can never disagree.
+
+// Header and summary shared by /resume and the PDF.
+export const resumeProfile = {
+  title: 'Software Engineer',
+  summary:
+    'Software Engineer with expertise in Python, FastAPI, and backend systems. Contributing to the ' +
+    'Galaxy Project at the University of Freiburg. Background in Mechatronics from Deggendorf Institute of Technology. ' +
+    'Passionate about clean code, open-source, and building reliable systems.',
+  orcid: 'https://orcid.org/0009-0006-2228-8123',
+};
 
 export interface ExperienceItem {
   role: string;
@@ -206,3 +218,16 @@ export interface Conference {
 }
 
 export const conferences: Conference[] = conferencesData as Conference[];
+
+// Shortens long author lists while keeping the site owner visible:
+// "A; B; C; et al." or "A; B; ...; Arash Kadkhodaei; et al.".
+export const isSiteOwner = (name: string) => name.toLowerCase().includes('arash kadkhodaei');
+
+export function formatContributors(contributors: string[]): string[] {
+  if (contributors.length <= 5) return contributors;
+  const userIndex = contributors.findIndex(isSiteOwner);
+  if (userIndex >= 3) {
+    return [...contributors.slice(0, 2), '...', contributors[userIndex], 'et al.'];
+  }
+  return [...contributors.slice(0, 3), 'et al.'];
+}
