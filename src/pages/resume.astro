@@ -7,7 +7,7 @@ import { IconGithub, IconLinkedin, IconOrcid } from '../components/BrandIcons';
 import { getImage } from 'astro:assets';
 import avatarSource from '../assets/img/avatar.jpg';
 
-// Shown at 80px, zoomed 1.75x inside its circle.
+// Shown at 80px inside its circle.
 // Last path segment of a profile URL: https://github.com/arash77 -> arash77.
 const handle = (url: string) => url.replace(/\/+$/, '').split('/').pop();
 
@@ -29,7 +29,7 @@ const avatar = await getImage({ src: avatarSource, widths: [160, 320], format: '
             <img
               src={avatar.src}
               srcset={avatar.srcSet.attribute}
-              sizes="140px"
+              sizes="80px"
               alt="Arash Kadkhodaei"
               width="80"
               height="80"
@@ -37,7 +37,6 @@ const avatar = await getImage({ src: avatarSource, widths: [160, 320], format: '
               fetchpriority="high"
               decoding="async"
               class="w-full h-full object-cover"
-              style="object-position: 81% 26%; transform: scale(1.75); transform-origin: 81% 26%;"
             />
           </div>
           <div>
