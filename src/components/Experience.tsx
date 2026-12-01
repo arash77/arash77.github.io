@@ -65,7 +65,7 @@ export default function Experience() {
                   <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
                     <div>
                       <h3 className="text-lg font-semibold">{exp.role}</h3>
-                      <p className="text-primary font-medium"><span data-thread-ink>{exp.company}</span></p>
+                      <p className="text-primary font-medium"><span data-thread-ink>{exp.company}</span>{exp.team && <span className="text-muted-foreground font-normal"> · {exp.team}</span>}</p>
                       <p className="text-sm text-muted-foreground">{exp.location}</p>
                     </div>
                     <div className="flex items-center gap-1.5 text-sm text-muted-foreground bg-muted rounded-full px-3 py-1 whitespace-nowrap">
