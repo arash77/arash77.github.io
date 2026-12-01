@@ -129,7 +129,7 @@ function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
     >
       <Page size="A4" style={s.page}>
         <Text style={s.footerLeft} fixed>
-          Updated {generatedOn.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
+          Generated {generatedOn.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
           {'  ·  '}
           {bareUrl(SITE.url)}/resume
         </Text>
@@ -205,7 +205,8 @@ function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
           <Section title="Publications & Talks">
             {conferences.map((pub) => (
               <View key={pub.title} style={s.pub} wrap={false}>
-                <Text style={s.pubYear}>{pub.year}</Text>
+                {/* conferences.json uses "Unknown" for undated works; too wide for the column. */}
+                <Text style={s.pubYear}>{/^\d{4}$/.test(pub.year) ? pub.year : '–'}</Text>
                 <View style={s.pubBody}>
                   <Text style={s.pubTitle}>{pub.title}</Text>
                   <Text style={s.pubMeta}>
