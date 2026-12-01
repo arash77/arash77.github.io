@@ -72,6 +72,7 @@ const s = StyleSheet.create({
   pubBody: { flex: 1 },
   pubTitle: { lineHeight: lh(9), fontWeight: 600 },
   pubMeta: { lineHeight: lh(8.5), color: muted, fontSize: 8.5 },
+  pubNote: { lineHeight: lh(8.5), fontSize: 8.5, color: muted, marginBottom: 5 },
   pubLink: { color: accent, fontSize: 8, textDecoration: 'none' },
   footerLeft: { position: 'absolute', bottom: 22, left: 44, fontSize: 7.5, color: faint },
   footerRight: { position: 'absolute', bottom: 22, right: 44, width: 60, textAlign: 'right', fontSize: 7.5, color: faint },
@@ -102,9 +103,6 @@ function Bullets({ items }: { items: string[] }) {
     </>
   );
 }
-
-const monthYear = (iso: string) =>
-  new Date(`${iso}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 const bareUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
@@ -194,7 +192,7 @@ function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
               </View>
               <View style={s.entryTop}>
                 <Text style={s.entrySub}>{edu.degree} in {edu.field}</Text>
-                <Text style={s.entryRight}>{monthYear(edu.dateStart)} – {monthYear(edu.dateEnd)}</Text>
+                <Text style={s.entryRight}>{edu.period}</Text>
               </View>
               {edu.note && <Text style={s.note}>{edu.note}</Text>}
             </View>
@@ -202,7 +200,11 @@ function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
         </Section>
 
         {conferences.length > 0 && (
-          <Section title="Publications & Talks">
+          <Section title="Publications & Presentations">
+            <Text style={s.pubNote}>
+              Full record on ORCID:{' '}
+              <Link src={resumeProfile.orcid} style={s.pubLink}>{bareUrl(resumeProfile.orcid)}</Link>
+            </Text>
             {conferences.map((pub) => (
               <View key={pub.title} style={s.pub} wrap={false}>
                 {/* conferences.json uses "Unknown" for undated works; too wide for the column. */}

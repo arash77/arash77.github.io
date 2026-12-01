@@ -8,6 +8,9 @@ import { getImage } from 'astro:assets';
 import avatarSource from '../assets/img/avatar.jpg';
 
 // Shown at 80px, zoomed 1.75x inside its circle.
+// Last path segment of a profile URL: https://github.com/arash77 -> arash77.
+const handle = (url: string) => url.replace(/\/+$/, '').split('/').pop();
+
 const avatar = await getImage({ src: avatarSource, widths: [160, 320], format: 'avif' });
 
 ---
@@ -38,13 +41,13 @@ const avatar = await getImage({ src: avatarSource, widths: [160, 320], format: '
             />
           </div>
           <div>
-            <h1 class="text-3xl font-bold">Arash Kadkhodaei</h1>
+            <h1 class="text-3xl font-bold">{SITE.name}</h1>
             <p class="text-muted-foreground font-medium">{resumeProfile.title}</p>
             <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-muted-foreground">
               <span class="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{SITE.location}</span>
               <a href={`mailto:${SITE.email}`} class="flex items-center gap-1 hover:text-primary"><Mail className="h-3.5 w-3.5" aria-hidden="true" />{SITE.email}</a>
-              <a href="https://github.com/arash77" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 hover:text-primary"><IconGithub className="h-3.5 w-3.5" aria-hidden="true" />arash77</a>
-              <a href="https://linkedin.com/in/kadarash" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 hover:text-primary"><IconLinkedin className="h-3.5 w-3.5" aria-hidden="true" />kadarash</a>
+              <a href={SITE.github} target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 hover:text-primary"><IconGithub className="h-3.5 w-3.5" aria-hidden="true" />{handle(SITE.github)}</a>
+              <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 hover:text-primary"><IconLinkedin className="h-3.5 w-3.5" aria-hidden="true" />{handle(SITE.linkedin)}</a>
             </div>
           </div>
         </div>

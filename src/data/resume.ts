@@ -99,7 +99,7 @@ export const education: EducationItem[] = [
     field: 'Mechatronic and Cyber-Physical Systems',
     institution: 'Deggendorf Institute of Technology',
     location: 'Deggendorf, Germany',
-    period: '2021 – 2024',
+    period: 'Oct 2021 – Mar 2024',
     dateStart: '2021-10',
     dateEnd: '2024-03',
     note: 'Thesis: Automatic CT Scan System with ROS & Python',
@@ -111,7 +111,7 @@ export const education: EducationItem[] = [
     field: 'Mechanical Engineering',
     institution: 'University of Kashan',
     location: 'Kashan, Iran',
-    period: '2016 – 2021',
+    period: 'Sep 2016 – Feb 2021',
     dateStart: '2016-09',
     dateEnd: '2021-02',
     description:
