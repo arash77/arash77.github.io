@@ -1,7 +1,9 @@
 // Single source of truth for all resume data.
 // Imported by: Experience.tsx, Education.tsx, Skills.tsx, resume.astro, and
 // the build-time PDF at /assets/resume.pdf (lib/resumePdf.tsx), so the page
-// and the download can never disagree.
+// and the download never disagree on a fact. The PDF is a one-page selection:
+// it groups the home page's skill categories, shows three publications and
+// adds the openSource picks, while /resume shows everything.
 
 // Header and summary shared by /resume and the PDF.
 // Every figure here is checked against a public source; keep it that way.
@@ -15,7 +17,7 @@ export const resumeProfile = {
   summary:
     'Software engineer on the Galaxy Europe team at the University of Freiburg, building backend services, ' +
     'infrastructure and AI tooling for usegalaxy.eu, the busiest public Galaxy server (93M+ jobs in 2025). ' +
-    'Works mainly in Python (FastAPI, Pydantic), Docker and GitHub Actions; 400+ merged pull requests across 45 ' +
+    'Works mainly in Python (FastAPI, Pydantic), Docker and GitHub Actions; 400+ merged pull requests across 45+ ' +
     'open-source repositories.',
   orcid: 'https://orcid.org/0009-0006-2228-8123',
 };
@@ -260,10 +262,10 @@ export const openSource: OpenSourceItem[] = [
     name: 'ERGA EAR bot',
     url: 'https://github.com/ERGA-consortium/EARs',
     description:
-      'Automated the review of genome assembly reports for the European Reference Genome Atlas: PDF parsing, reviewer assignment and Slack alerts (50 merged PRs).',
+      'Automated the review of genome assembly reports for the European Reference Genome Atlas: PDF parsing, reviewer assignment and Slack alerts (50+ merged PRs).',
   },
 ];
 
 // The rest of the selection, as one line.
 export const openSourceAlso =
-  'Galaxy (48 PRs), the Galaxy tool-review bot, planemo, gxformat2, the Galaxy Training Material, PyGithub, CCXT and conda-forge';
+  'Galaxy (48+ PRs), the Galaxy tool-review bot, planemo, gxformat2, the Galaxy Training Material, PyGithub, CCXT and conda-forge';

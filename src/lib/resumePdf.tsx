@@ -1,7 +1,7 @@
 // The downloadable resume (/assets/resume.pdf), rendered at build time from
-// the same data as /resume -- see src/pages/assets/resume.pdf.ts. Nothing here
-// holds CV text of its own: edit src/data/resume.ts (or let the monthly ORCID
-// job update conferences.json) and the next build ships a matching PDF.
+// the same data as /resume -- see src/pages/assets/resume.pdf.ts. Facts live
+// in src/data/resume.ts (and conferences.json, updated monthly from ORCID);
+// this file only selects and lays them out, plus a few section labels.
 //
 // Design rules, from recruiter eye-tracking and ATS parsing guidance:
 // - One column of real text. Rows only ever pair a left text with a
@@ -123,26 +123,23 @@ function EntryHead({ title, date, org, place }: { title: string; date: string; o
 }
 
 // The home page's six skill categories, merged pairwise so the PDF spends
-// four lines on them. Throws on a category missing here, so a new one can
-// never silently drop out of the PDF.
+// four lines on them. A category not listed here (renamed or new) gets a row
+// of its own rather than failing the build or dropping out.
 const skillGroups: { label: string; from: string[] }[] = [
   { label: 'Languages & Frameworks', from: ['Programming Languages', 'Backend Frameworks'] },
   { label: 'Data & Infrastructure', from: ['Databases & Caching', 'Infrastructure & DevOps'] },
   { label: 'Testing & Tooling', from: ['Testing & Tooling'] },
   { label: 'Domains', from: ['Core Domains'] },
 ];
-const groupedSkills = skillGroups.map(({ label, from }) => ({
-  label,
-  skills: from.flatMap((title) => {
-    const category = skillCategories.find((c) => c.title === title);
-    if (!category) throw new Error(`resumePdf: no skill category "${title}" in src/data/resume.ts`);
-    return category.skills;
-  }),
-}));
-const ungrouped = skillCategories.filter((c) => !skillGroups.some((g) => g.from.includes(c.title)));
-if (ungrouped.length) {
-  throw new Error(`resumePdf: add skill categories to skillGroups: ${ungrouped.map((c) => c.title).join(', ')}`);
-}
+const groupedSkills = [
+  ...skillGroups.map(({ label, from }) => ({
+    label,
+    skills: from.flatMap((title) => skillCategories.find((c) => c.title === title)?.skills ?? []),
+  })),
+  ...skillCategories
+    .filter((c) => !skillGroups.some((g) => g.from.includes(c.title)))
+    .map((c) => ({ label: c.title, skills: c.skills })),
+].filter((g) => g.skills.length > 0);
 
 // Standard abbreviations keep each degree on one line.
 const degreeShort: Record<string, string> = {
@@ -152,8 +149,15 @@ const degreeShort: Record<string, string> = {
 
 const bareUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
-// Peer-reviewed papers and talks first; software releases are on ORCID.
-const selectedPublications = conferences.filter((c) => !c.types.every((t) => t === 'Software')).slice(0, 3);
+// Papers before talks before posters, newest first within each (conferences.json
+// is already newest first and sort is stable), so new talks never push the
+// peer-reviewed paper out. Software releases are left to ORCID.
+const typeRank = (types: string[]) =>
+  Math.min(...types.map((t) => ({ Paper: 0, Presentation: 1, Poster: 2 })[t] ?? 3));
+const selectedPublications = conferences
+  .filter((c) => !c.types.every((t) => t === 'Software'))
+  .sort((a, b) => typeRank(a.types) - typeRank(b.types))
+  .slice(0, 3);
 
 function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
   const contacts: { label: string; href?: string }[] = [
@@ -281,6 +285,7 @@ function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
                 {' · '}
                 {pub.types.join(' & ')}
                 {/^\d{4}$/.test(pub.year) ? `, ${pub.year}` : ''}
+                {pub.contributors.length > 1 ? ', co-author' : ''}
               </Text>
             ))}
             <Text style={s.more}>
