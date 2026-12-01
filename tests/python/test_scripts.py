@@ -414,3 +414,73 @@ class TestErrorDetail:
     def test_detail_is_bounded(self):
         exc = self._status_error(429, [{"error": {"message": "x" * 2000}}])
         assert len(contributions._error_detail(exc)) <= len(" -- ") + 300
+
+
+class TestCascadeSkipsUnusableReplies:
+    """A model that answers in prose must not end up as a card's description.
+
+    The cascade used to stop at the first non-empty reply, so the order of
+    AI_MODELS alone decided card quality: an untested model placed high that
+    ignored the JSON format put its raw text on the site.
+    """
+
+    CARD = '{"title": "Good", "description": "Added a thing.", "tags": ["Python"]}'
+
+    @staticmethod
+    def _client(replies, monkeypatch):
+        """A cascade whose models answer from ``replies`` (model id -> text or Exception)."""
+        monkeypatch.setenv("AI_PROVIDERS", json.dumps([{
+            "name": "Fake", "base_url": "https://example.test/v1",
+            "token_env": "FAKE_TOKEN", "models": list(replies),
+        }]))
+        monkeypatch.setenv("AI_MODELS", json.dumps(list(replies)))
+        monkeypatch.setenv("FAKE_TOKEN", "x")
+        client = contributions.MultiProviderAIClient()
+        calls = []
+
+        def create(model, **_):
+            calls.append(model)
+            reply = replies[model]
+            if isinstance(reply, Exception):
+                raise reply
+            message = SimpleNamespace(content=reply)
+            return SimpleNamespace(choices=[SimpleNamespace(message=message)])
+
+        fake = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+        client._client_for = lambda _cfg: fake
+        return client, calls
+
+    def test_prose_reply_falls_through_to_next_model(self, monkeypatch):
+        client, calls = self._client(
+            {"chatty": "Sure! Here is a summary of the work.", "good": self.CARD},
+            monkeypatch,
+        )
+        entry = client.generate_project_entry("org/repo", [{"title": "x"}])
+        assert calls == ["chatty", "good"]
+        assert entry["title"] == "Good"
+        assert entry["description"] == "Added a thing."
+
+    def test_card_without_description_is_rejected(self, monkeypatch):
+        client, calls = self._client(
+            {"thin": '{"title": "Only a title"}', "good": self.CARD}, monkeypatch
+        )
+        assert client.generate_project_entry("org/repo", [{"title": "x"}])["title"] == "Good"
+        assert calls == ["thin", "good"]
+
+    def test_first_usable_card_stops_the_cascade(self, monkeypatch):
+        client, calls = self._client({"good": self.CARD, "never": self.CARD}, monkeypatch)
+        client.generate_project_entry("org/repo", [{"title": "x"}])
+        assert calls == ["good"]
+
+    def test_all_unusable_keeps_first_reply_as_last_resort(self, monkeypatch):
+        client, _ = self._client(
+            {"a": "first prose", "b": "second prose", "c": RuntimeError("down")},
+            monkeypatch,
+        )
+        entry = client.generate_project_entry("org/repo", [{"title": "x"}])
+        assert entry["description"] == "first prose"
+
+    def test_without_validator_first_nonempty_reply_wins(self, monkeypatch):
+        client, calls = self._client({"empty": "", "prose": "plain text"}, monkeypatch)
+        assert client._complete([{"role": "user", "content": "hi"}]) == "plain text"
+        assert calls == ["empty", "prose"]
