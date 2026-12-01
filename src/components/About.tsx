@@ -46,7 +46,7 @@ export default function About() {
           <div className="gsap-reveal about-content space-y-6">
             <p className="text-lg text-muted-foreground leading-relaxed">
               I'm a Software Engineer with expertise in Python, backend development, and a strong
-              background in Mechatronics and embedded systems. Currently working at{' '}
+              background in Mechatronics and embedded systems. Currently working at the{' '}
               <strong data-thread-ink className="text-foreground">University of Freiburg</strong> on the{' '}
               <strong data-thread-ink className="text-foreground">Galaxy Project</strong>, a leading scientific
               workflow platform.
