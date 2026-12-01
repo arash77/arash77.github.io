@@ -68,8 +68,8 @@ export const GET: APIRoute = async () => {
         },
       },
         h('img', {
-          src: avatarData, width: 200, height: 200,
-          style: { width: '200px', height: '200px' },
+          src: avatarData, width: 210, height: 210,
+          style: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' },
         }),
       ),
       // Text stack — specialty leads, name follows
