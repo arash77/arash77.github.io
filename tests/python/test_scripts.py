@@ -371,3 +371,46 @@ class TestGroupPrsByRepo:
 
         assert "someone/orphan" in grouped
         assert fetcher.fork_sources == {}
+
+
+
+class TestErrorDetail:
+    """The cascade log must say *why* a provider refused a model.
+
+    Errors are built through the SDK's own response-to-exception path, so an
+    openai upgrade that changes where the body lives fails here instead of
+    silently blanking the log again.
+    """
+
+    @staticmethod
+    def _status_error(status, payload):
+        import httpx2
+        import openai
+
+        client = openai.OpenAI(api_key="test", base_url="https://example.test/v1")
+        request = httpx2.Request("POST", "https://example.test/v1/chat/completions")
+        response = httpx2.Response(status, json=payload, request=request)
+        return client._make_status_error_from_response(response)
+
+    def test_surfaces_array_body_the_sdk_leaves_out(self):
+        # Gemini's OpenAI-compatible endpoint returns a list, not an object.
+        payload = [{"error": {"code": 429, "status": "RESOURCE_EXHAUSTED",
+                              "message": "Quota exceeded for free tier"}}]
+        exc = self._status_error(429, payload)
+        assert str(exc) == "Error code: 429"
+        detail = contributions._error_detail(exc)
+        assert "RESOURCE_EXHAUSTED" in detail
+        assert "Quota exceeded for free tier" in detail
+
+    def test_keeps_fields_beyond_message(self):
+        payload = {"error": {"message": "slow down", "status": "RESOURCE_EXHAUSTED"}}
+        exc = self._status_error(429, payload)
+        assert "RESOURCE_EXHAUSTED" not in str(exc)
+        assert "RESOURCE_EXHAUSTED" in contributions._error_detail(exc)
+
+    def test_exception_without_body_adds_nothing(self):
+        assert contributions._error_detail(ValueError("boom")) == ""
+
+    def test_detail_is_bounded(self):
+        exc = self._status_error(429, [{"error": {"message": "x" * 2000}}])
+        assert len(contributions._error_detail(exc)) <= len(" -- ") + 300

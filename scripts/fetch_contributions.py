@@ -32,7 +32,12 @@ DEFAULT_AI_PROVIDERS = [
         "name": "Gemini",
         "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
         "token_env": "GEMINI_TOKEN",
-        "models": ["gemini-2.5-flash", "gemini-2.5-flash-lite"],
+        "models": [
+            "gemini-4-hydrogen",
+            "gemini-3.8-flash",
+            "gemini-3.6-flash",
+            "gemini-3.5-flash-lite",
+        ],
     },
     {
         "name": "OpenRouter",
@@ -46,10 +51,29 @@ DEFAULT_AI_PROVIDERS = [
 # reorder it to change which model is tried first. A model ID that no
 # configured provider serves (or whose provider has no token) is skipped.
 DEFAULT_AI_MODELS = [
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
+    "gemini-4-hydrogen",
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
     "google/gemma-4-31b-it:free",
 ]
+
+
+def _error_detail(exc: Exception) -> str:
+    """Return the provider's error body for a failed API call, or "".
+
+    The OpenAI SDK puts only the body's ``message`` field into ``str(exc)``,
+    and nothing at all when the body is not a JSON object -- Gemini's
+    OpenAI-compatible endpoint answers a 429 with a JSON *array*, so the log
+    read a bare "Error code: 429" and could not tell a per-minute rate limit
+    from a model with no free-tier quota. The full body is on ``exc.body``.
+    """
+    body = getattr(exc, "body", None)
+    if body is None:
+        return ""
+    text = body if isinstance(body, str) else json.dumps(body, ensure_ascii=False)
+    text = " ".join(text.split())
+    return f" -- {text[:300]}" if text else ""
 
 
 def _load_json(env_var: str, default):
@@ -197,7 +221,7 @@ class MultiProviderAIClient:
                         print(f"  [{name}] used {model_id}")
                         return content.strip()
                 except Exception as exc:
-                    print(f"  [{name}] {model_id} failed: {exc}")
+                    print(f"  [{name}] {model_id} failed: {exc}{_error_detail(exc)}")
 
         return None
 
