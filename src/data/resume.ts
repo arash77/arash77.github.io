@@ -4,12 +4,19 @@
 // and the download can never disagree.
 
 // Header and summary shared by /resume and the PDF.
+// Every figure here is checked against a public source; keep it that way.
+// - 93.3M jobs: "Jobs by Server (2025)", galaxyproject.org/news/2025-12-22-galaxy-2025-year-in-review/
+// - 400+ PRs / 45 repos: GitHub search `is:pr author:arash77 is:merged is:public -user:arash77`
+//   (442 PRs in 45 repositories on 2026-12-01; both only grow).
 export const resumeProfile = {
   title: 'Software Engineer',
+  // Under the name on the PDF; same wording as the home page hero.
+  headline: 'Software Engineer · Backend, Infrastructure & AI Tools',
   summary:
-    'Software Engineer with expertise in Python, FastAPI, and backend systems. Contributing to the ' +
-    'Galaxy Project at the University of Freiburg. Background in Mechatronics from Deggendorf Institute of Technology. ' +
-    'Passionate about clean code, open-source, and building reliable systems.',
+    'Software engineer on the Galaxy Europe team at the University of Freiburg, building backend services, ' +
+    'infrastructure and AI tooling for usegalaxy.eu, the busiest public Galaxy server (93M+ jobs in 2025). ' +
+    'Works mainly in Python (FastAPI, Pydantic), Docker and GitHub Actions; 400+ merged pull requests across 45 ' +
+    'open-source repositories.',
   orcid: 'https://orcid.org/0009-0006-2228-8123',
 };
 
@@ -21,6 +28,8 @@ export interface ExperienceItem {
   dateStart: string; // ISO 8601 for <time datetime="">
   dateEnd: string | null; // null = present
   current?: boolean;
+  /** Team or department, shown after the company on the PDF. */
+  team?: string;
   description: string[];
 }
 
@@ -33,11 +42,12 @@ export const experiences: ExperienceItem[] = [
     dateStart: '2024-04',
     dateEnd: null,
     current: true,
+    team: 'Galaxy Europe',
     description: [
-      'Galaxy Europe team: backend and infrastructure for usegalaxy.eu, a free, publicly funded research platform (de.NBI, ELIXIR).',
-      'Brought AI tools to usegalaxy.eu (ChatGPT, FLUX, WhisperX, LLM Hub, a RAG retriever) and keep the hosted models up to date.',
-      'Added credential and secret handling for Galaxy tools; built automation that keeps tools in sync with upstream.',
-      'Cleaned up CI with GitHub Actions; open-source contributions across 10+ repositories (FastAPI, Pydantic).',
+      'Develop backend services and infrastructure for usegalaxy.eu, the busiest public Galaxy server (93M+ jobs in 2025).',
+      'Brought five AI tools to usegalaxy.eu (ChatGPT, FLUX, WhisperX, LLM Hub and a RAG retriever) and keep the hosted models current; gave a 2025 talk on serving locally hosted LLMs with Galaxy.',
+      'Added credential and secret handling for Galaxy tools and automated syncing of installed tools with upstream.',
+      'Hardened GitHub Actions pipelines against untrusted pull requests with least-privilege tokens and isolated jobs.',
     ],
   },
   {
@@ -47,9 +57,9 @@ export const experiences: ExperienceItem[] = [
     period: 'Feb 2023 – Feb 2024',
     dateStart: '2023-02',
     dateEnd: '2024-02',
+    team: 'Application Center CT in Metrology',
     description: [
-      'Developed automatic CT scan system using Python and ROS for industrial metrology.',
-      'Engineered automated control systems for metrology hardware.',
+      "Built an automatic CT scanning system in Python and ROS for industrial metrology as a master's thesis, including control of the metrology hardware, then continued on it as a student assistant.",
     ],
   },
   {
@@ -60,8 +70,7 @@ export const experiences: ExperienceItem[] = [
     dateStart: '2017-10',
     dateEnd: '2021-01',
     description: [
-      'Designed IoT and embedded systems projects.',
-      'Authored technical content on IoT and embedded systems topics.',
+      'Designed IoT and embedded-systems projects and wrote technical articles on them for digispark.ir.',
     ],
   },
   {
@@ -72,9 +81,7 @@ export const experiences: ExperienceItem[] = [
     dateStart: '2013-01',
     dateEnd: '2017-09',
     description: [
-      'Websites (PHP, JavaScript, WordPress) and hybrid Android apps (Cordova).',
-      'Arduino and Raspberry Pi devices: heart rate monitor, GPS tracker, and smart home systems.',
-      'End-to-end hardware/software solutions for clients.',
+      'Built websites (PHP, JavaScript, WordPress), Cordova Android apps and Arduino and Raspberry Pi devices for clients.',
     ],
   },
 ];
@@ -231,3 +238,32 @@ export function formatContributors(contributors: string[]): string[] {
   }
   return [...contributors.slice(0, 3), 'et al.'];
 }
+
+// ─────────────────────────────────────────────────────────────
+// Selected open-source work for the PDF (the full list is /projects).
+// Counts are merged PRs by arash77 per repository on 2026-12-01.
+
+export interface OpenSourceItem {
+  name: string;
+  url: string;
+  description: string;
+}
+
+export const openSource: OpenSourceItem[] = [
+  {
+    name: 'Galaxy Social',
+    url: 'https://github.com/usegalaxy-eu/galaxy-social',
+    description:
+      'Built the Galaxy community\'s pull-request-driven publishing tool for Mastodon, Bluesky, LinkedIn and Matrix (75+ merged PRs).',
+  },
+  {
+    name: 'ERGA EAR bot',
+    url: 'https://github.com/ERGA-consortium/EARs',
+    description:
+      'Automated the review of genome assembly reports for the European Reference Genome Atlas: PDF parsing, reviewer assignment and Slack alerts (50 merged PRs).',
+  },
+];
+
+// The rest of the selection, as one line.
+export const openSourceAlso =
+  'Galaxy (48 PRs), the Galaxy tool-review bot, planemo, gxformat2, the Galaxy Training Material, PyGithub, CCXT and conda-forge';

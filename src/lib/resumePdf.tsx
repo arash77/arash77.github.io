@@ -3,18 +3,29 @@
 // holds CV text of its own: edit src/data/resume.ts (or let the monthly ORCID
 // job update conferences.json) and the next build ships a matching PDF.
 //
-// Never a phone number or home address: this file is public.
+// Design rules, from recruiter eye-tracking and ATS parsing guidance:
+// - One column of real text. Rows only ever pair a left text with a
+//   right-aligned date or place, which parsers read in order.
+// - No letter-spacing or small caps: they break text extraction ("ENGiNEER").
+// - Job title first and bold, then company, then dates on the same line --
+//   titles, companies and dates are what a recruiter's first pass reads.
+// - Skills as "Category: a, b, c" with no self-rated levels.
+// - One A4 page; publications and open source are a short selection that
+//   links to the full record.
+// - Nothing important in the footer: ATS parsers drop footers.
+//
+// Never a phone number, photo or home address: this file is public.
 import { resolve } from 'path';
 import { Document, Font, Link, Page, StyleSheet, Text, View, renderToBuffer } from '@react-pdf/renderer';
 import {
   conferences,
   education,
   experiences,
-  formatContributors,
-  isSiteOwner,
   languages,
+  openSource,
+  openSourceAlso,
   resumeProfile,
-  resumeSkillTiers,
+  skillCategories,
 } from '@/data/resume';
 import { SITE } from '@/lib/utils';
 
@@ -28,61 +39,65 @@ Font.register({
 // No hyphenation: a split "usegalaxy.eu" or DOI reads as a typo.
 Font.registerHyphenationCallback((word) => [word]);
 
-const ink = '#131a28';
+const ink = '#111827';
+const body = '#374151';
+const muted = '#6b7280';
 const accent = '#0f766e'; // the site's teal, dark enough for print
-const muted = '#4b5563';
-const faint = '#8a94a3';
-const rule = '#d6dde4';
+const rule = '#d1d5db';
 
 // Line height goes on each wrapping Text as an absolute "NNpt" string. In
 // @react-pdf/renderer 4.9 a unitless multiplier is misapplied (1.35 roughly
 // doubles the gap), and any lineHeight on the Page silently drops the
 // render-prop page number in the footer.
-const lh = (fontSize: number) => `${(fontSize * 1.35).toFixed(1)}pt`;
+const lh = (fontSize: number) => `${(fontSize * 1.34).toFixed(1)}pt`;
 
 const s = StyleSheet.create({
-  page: { fontFamily: 'Inter', fontSize: 9, color: ink, paddingTop: 34, paddingBottom: 46, paddingHorizontal: 44 },
-  header: { alignItems: 'center', marginBottom: 6 },
-  name: { fontSize: 26, letterSpacing: 0.5, lineHeight: '30pt' },
-  nameFirst: { fontWeight: 400, color: muted },
-  nameLast: { fontWeight: 600 },
-  position: { fontSize: 8.5, color: accent, letterSpacing: 1.2, marginTop: 3, textTransform: 'uppercase' },
-  contacts: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 6, fontSize: 8.5, color: muted },
-  contactSep: { color: rule, marginHorizontal: 6 },
-  link: { color: muted, textDecoration: 'none' },
-  section: { marginTop: 12 },
-  sectionHead: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
-  sectionTitle: { fontSize: 12, fontWeight: 600, color: ink },
-  sectionRule: { flexGrow: 1, height: 0.8, backgroundColor: rule, marginLeft: 8, marginTop: 2 },
-  paragraph: { lineHeight: lh(9), color: muted, textAlign: 'justify' },
-  skillRow: { flexDirection: 'row', marginBottom: 2.5 },
-  skillLabel: { lineHeight: lh(9), width: 112, fontWeight: 600, textAlign: 'right', paddingRight: 10 },
-  skillValue: { lineHeight: lh(9), flex: 1, color: muted },
-  entry: { marginBottom: 8 },
-  entryTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  entryTitle: { lineHeight: lh(10), fontWeight: 600, fontSize: 10, flex: 1, paddingRight: 8 },
-  entryRight: { lineHeight: lh(10), fontSize: 8.5, color: faint, textAlign: 'right' },
-  entrySub: { lineHeight: lh(8.5), fontSize: 8, color: accent, letterSpacing: 0.6, textTransform: 'uppercase', flex: 1, paddingRight: 8 },
-  bullet: { flexDirection: 'row', marginTop: 1.5, color: muted },
-  bulletDot: { width: 10, color: accent },
-  bulletText: { lineHeight: lh(9), flex: 1 },
-  note: { lineHeight: lh(9), color: muted, marginTop: 1.5 },
-  pub: { flexDirection: 'row', marginBottom: 5 },
-  pubYear: { width: 34, color: faint, fontSize: 8.5 },
-  pubBody: { flex: 1 },
-  pubTitle: { lineHeight: lh(9), fontWeight: 600 },
-  pubMeta: { lineHeight: lh(8.5), color: muted, fontSize: 8.5 },
-  pubNote: { lineHeight: lh(8.5), fontSize: 8.5, color: muted, marginBottom: 5 },
-  pubLink: { color: accent, fontSize: 8, textDecoration: 'none' },
-  footerLeft: { position: 'absolute', bottom: 22, left: 44, fontSize: 7.5, color: faint },
-  footerRight: { position: 'absolute', bottom: 22, right: 44, width: 60, textAlign: 'right', fontSize: 7.5, color: faint },
+  page: { fontFamily: 'Inter', fontSize: 8.8, color: body, paddingTop: 30, paddingBottom: 34, paddingHorizontal: 44 },
+
+  header: { paddingBottom: 8, borderBottomWidth: 1.5, borderBottomColor: accent, marginBottom: 2 },
+  name: { fontSize: 22, fontWeight: 600, color: ink, lineHeight: '26pt' },
+  headline: { fontSize: 10.5, color: accent, marginTop: 2, lineHeight: lh(10.5) },
+  contacts: { fontSize: 8.5, color: muted, marginTop: 5, lineHeight: lh(8.5) },
+  contactLink: { color: muted, textDecoration: 'none' },
+
+  section: { marginTop: 8 },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', marginBottom: 5 },
+  sectionMark: { width: 3, height: 10, backgroundColor: accent, marginRight: 6 },
+  sectionTitle: { fontSize: 11, fontWeight: 600, color: ink },
+  sectionRule: { flexGrow: 1, height: 0.6, backgroundColor: rule, marginLeft: 8 },
+
+  paragraph: { lineHeight: lh(9) },
+
+  skillRow: { flexDirection: 'row', marginBottom: 1.5 },
+  skillLabel: { width: 122, fontWeight: 600, color: ink, lineHeight: lh(9) },
+  skillValue: { flex: 1, lineHeight: lh(9) },
+
+  entry: { marginBottom: 6 },
+  row: { flexDirection: 'row', justifyContent: 'space-between' },
+  title: { flex: 1, paddingRight: 10, fontSize: 10, fontWeight: 600, color: ink, lineHeight: lh(10) },
+  orgInline: { fontSize: 8.8, fontWeight: 400, color: accent },
+  org: { flex: 1, paddingRight: 10, color: accent, lineHeight: lh(9) },
+  date: { fontSize: 8.5, color: ink, lineHeight: lh(10) },
+  place: { fontSize: 8.5, color: muted, lineHeight: lh(9) },
+  bullet: { flexDirection: 'row', marginTop: 2 },
+  bulletDot: { width: 9, color: accent, lineHeight: lh(9) },
+  bulletText: { flex: 1, lineHeight: lh(9) },
+
+  item: { marginBottom: 3, lineHeight: lh(9) },
+  itemName: { fontWeight: 600, color: ink },
+  link: { color: accent, textDecoration: 'none' },
+  more: { marginTop: 1, fontSize: 8.5, color: muted, lineHeight: lh(8.5) },
+
+  footerLeft: { position: 'absolute', bottom: 20, left: 44, fontSize: 7.5, color: muted },
+  footerRight: { position: 'absolute', bottom: 20, right: 44, width: 60, textAlign: 'right', fontSize: 7.5, color: muted },
 });
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={s.section}>
       {/* minPresenceAhead keeps a heading from being stranded at a page foot. */}
-      <View style={s.sectionHead} minPresenceAhead={40}>
+      <View style={s.sectionHead} wrap={false} minPresenceAhead={60}>
+        <View style={s.sectionMark} />
         <Text style={s.sectionTitle}>{title}</Text>
         <View style={s.sectionRule} />
       </View>
@@ -91,24 +106,57 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Bullets({ items }: { items: string[] }) {
+/** Role or degree with its date, then organisation with its place. */
+function EntryHead({ title, date, org, place }: { title: string; date: string; org: string; place: string }) {
   return (
     <>
-      {items.map((item) => (
-        <View key={item} style={s.bullet}>
-          <Text style={s.bulletDot}>•</Text>
-          <Text style={s.bulletText}>{item}</Text>
-        </View>
-      ))}
+      <View style={s.row}>
+        <Text style={s.title}>{title}</Text>
+        <Text style={s.date}>{date}</Text>
+      </View>
+      <View style={s.row}>
+        <Text style={s.org}>{org}</Text>
+        <Text style={s.place}>{place}</Text>
+      </View>
     </>
   );
 }
 
+// The home page's six skill categories, merged pairwise so the PDF spends
+// four lines on them. Throws on a category missing here, so a new one can
+// never silently drop out of the PDF.
+const skillGroups: { label: string; from: string[] }[] = [
+  { label: 'Languages & Frameworks', from: ['Programming Languages', 'Backend Frameworks'] },
+  { label: 'Data & Infrastructure', from: ['Databases & Caching', 'Infrastructure & DevOps'] },
+  { label: 'Testing & Tooling', from: ['Testing & Tooling'] },
+  { label: 'Domains', from: ['Core Domains'] },
+];
+const groupedSkills = skillGroups.map(({ label, from }) => ({
+  label,
+  skills: from.flatMap((title) => {
+    const category = skillCategories.find((c) => c.title === title);
+    if (!category) throw new Error(`resumePdf: no skill category "${title}" in src/data/resume.ts`);
+    return category.skills;
+  }),
+}));
+const ungrouped = skillCategories.filter((c) => !skillGroups.some((g) => g.from.includes(c.title)));
+if (ungrouped.length) {
+  throw new Error(`resumePdf: add skill categories to skillGroups: ${ungrouped.map((c) => c.title).join(', ')}`);
+}
+
+// Standard abbreviations keep each degree on one line.
+const degreeShort: Record<string, string> = {
+  'Master of Engineering': 'M.Eng.',
+  'Bachelor of Science': 'B.Sc.',
+};
+
 const bareUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
+// Peer-reviewed papers and talks first; software releases are on ORCID.
+const selectedPublications = conferences.filter((c) => !c.types.every((t) => t === 'Software')).slice(0, 3);
+
 function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
-  const [first, ...rest] = SITE.name.split(' ');
-  const contacts = [
+  const contacts: { label: string; href?: string }[] = [
     { label: SITE.location },
     { label: SITE.email, href: `mailto:${SITE.email}` },
     { label: bareUrl(SITE.url), href: SITE.url },
@@ -120,7 +168,8 @@ function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
     <Document
       title={`${SITE.name} – Resume`}
       author={SITE.name}
-      subject={`${resumeProfile.title} resume`}
+      subject={resumeProfile.headline}
+      keywords={skillCategories.flatMap((c) => c.skills).join(', ')}
       creator={SITE.url}
       producer={SITE.url}
       language="en"
@@ -131,38 +180,40 @@ function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
           {'  ·  '}
           {bareUrl(SITE.url)}/resume
         </Text>
-        <Text style={s.footerRight} fixed render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
+        <Text
+          style={s.footerRight}
+          fixed
+          render={({ pageNumber, totalPages }) => (totalPages > 1 ? `${pageNumber} / ${totalPages}` : '')}
+        />
+
         <View style={s.header}>
-          <Text style={s.name}>
-            <Text style={s.nameFirst}>{first} </Text>
-            <Text style={s.nameLast}>{rest.join(' ')}</Text>
-          </Text>
-          <Text style={s.position}>{resumeProfile.title}</Text>
-          <View style={s.contacts}>
+          <Text style={s.name}>{SITE.name}</Text>
+          <Text style={s.headline}>{resumeProfile.headline}</Text>
+          <Text style={s.contacts}>
             {contacts.map((c, i) => (
-              <View key={c.label} style={{ flexDirection: 'row' }}>
-                {i > 0 && <Text style={s.contactSep}>|</Text>}
-                {c.href ? <Link src={c.href} style={s.link}>{c.label}</Link> : <Text>{c.label}</Text>}
-              </View>
+              <Text key={c.label}>
+                {i > 0 ? '  ·  ' : ''}
+                {c.href ? <Link src={c.href} style={s.contactLink}>{c.label}</Link> : c.label}
+              </Text>
             ))}
-          </View>
+          </Text>
         </View>
 
         <Section title="Summary">
           <Text style={s.paragraph}>{resumeProfile.summary}</Text>
         </Section>
 
-        <Section title="Technical Skills">
-          {resumeSkillTiers.map(({ tier, skills }) => (
-            <View key={tier} style={s.skillRow}>
-              <Text style={s.skillLabel}>{tier}</Text>
+        <Section title="Skills">
+          {groupedSkills.map(({ label, skills }) => (
+            <View key={label} style={s.skillRow}>
+              <Text style={s.skillLabel}>{label}</Text>
               <Text style={s.skillValue}>{skills.join(', ')}</Text>
             </View>
           ))}
           <View style={s.skillRow}>
-            <Text style={s.skillLabel}>Languages</Text>
+            <Text style={s.skillLabel}>Spoken Languages</Text>
             <Text style={s.skillValue}>
-              {languages.map((l) => `${l.name} (${l.cefr}, ${l.label})`).join(', ')}
+              {languages.map((l) => `${l.name} (${l.label}, ${l.cefr})`).join(', ')}
             </Text>
           </View>
         </Section>
@@ -170,65 +221,71 @@ function ResumeDocument({ generatedOn }: { generatedOn: Date }) {
         <Section title="Experience">
           {experiences.map((exp) => (
             <View key={`${exp.company}-${exp.dateStart}`} style={s.entry} wrap={false}>
-              <View style={s.entryTop}>
-                <Text style={s.entryTitle}>{exp.company}</Text>
-                <Text style={s.entryRight}>{exp.location}</Text>
-              </View>
-              <View style={s.entryTop}>
-                <Text style={s.entrySub}>{exp.role}</Text>
-                <Text style={s.entryRight}>{exp.period}</Text>
-              </View>
-              <Bullets items={exp.description} />
+              <EntryHead
+                title={exp.role}
+                date={exp.period}
+                org={exp.team ? `${exp.company} · ${exp.team}` : exp.company}
+                place={exp.location}
+              />
+              {exp.description.map((item) => (
+                <View key={item} style={s.bullet}>
+                  <Text style={s.bulletDot}>•</Text>
+                  <Text style={s.bulletText}>{item}</Text>
+                </View>
+              ))}
             </View>
           ))}
+        </Section>
+
+        <Section title="Open Source">
+          {openSource.map((p) => (
+            <Text key={p.name} style={s.item}>
+              <Link src={p.url} style={[s.link, s.itemName]}>{p.name}</Link>
+              {': '}
+              {p.description}
+            </Text>
+          ))}
+          <Text style={s.item}>
+            <Text style={s.itemName}>Also merged to</Text>
+            {': '}
+            {openSourceAlso}. All projects:{' '}
+            <Link src={`${SITE.url}/projects/`} style={s.link}>{bareUrl(SITE.url)}/projects</Link>
+          </Text>
         </Section>
 
         <Section title="Education">
           {education.map((edu) => (
             <View key={edu.institution} style={s.entry} wrap={false}>
-              <View style={s.entryTop}>
-                <Text style={s.entryTitle}>{edu.institution}</Text>
-                <Text style={s.entryRight}>{edu.location}</Text>
+              {/* One line per degree: the institution sits on the title row. */}
+              <View style={s.row}>
+                <Text style={s.title}>
+                  {degreeShort[edu.degree] ?? edu.degree} in {edu.field}
+                  <Text style={s.orgInline}>{'  ·  '}{edu.institution}</Text>
+                </Text>
+                <Text style={s.date}>{edu.period}</Text>
               </View>
-              <View style={s.entryTop}>
-                <Text style={s.entrySub}>{edu.degree} in {edu.field}</Text>
-                <Text style={s.entryRight}>{edu.period}</Text>
-              </View>
-              {edu.note && <Text style={s.note}>{edu.note}</Text>}
             </View>
           ))}
         </Section>
 
-        {conferences.length > 0 && (
+        {selectedPublications.length > 0 && (
           <Section title="Publications & Presentations">
-            <Text style={s.pubNote}>
-              Full record on ORCID:{' '}
-              <Link src={resumeProfile.orcid} style={s.pubLink}>{bareUrl(resumeProfile.orcid)}</Link>
-            </Text>
-            {conferences.map((pub) => (
-              <View key={pub.title} style={s.pub} wrap={false}>
-                {/* conferences.json uses "Unknown" for undated works; too wide for the column. */}
-                <Text style={s.pubYear}>{/^\d{4}$/.test(pub.year) ? pub.year : '–'}</Text>
-                <View style={s.pubBody}>
-                  <Text style={s.pubTitle}>{pub.title}</Text>
-                  <Text style={s.pubMeta}>
-                    {pub.types.join(' & ')}
-                    {' · '}
-                    {formatContributors(pub.contributors).map((c, i) => (
-                      <Text key={`${c}-${i}`}>
-                        {i > 0 ? (c === 'et al.' ? ' ' : '; ') : ''}
-                        <Text style={isSiteOwner(c) ? { color: ink, fontWeight: 600 } : undefined}>{c}</Text>
-                      </Text>
-                    ))}
-                  </Text>
-                  {pub.dois.map((doi) => (
-                    <Link key={doi.href} src={doi.href} style={s.pubLink}>
-                      doi:{doi.label.toLowerCase()}
-                    </Link>
-                  ))}
-                </View>
-              </View>
+            {selectedPublications.map((pub) => (
+              <Text key={pub.title} style={s.item}>
+                {/* The title links to the DOI: a printed DOI wraps badly and adds a line. */}
+                {pub.dois[0] ? (
+                  <Link src={pub.dois[0].href} style={[s.link, s.itemName]}>{pub.title}</Link>
+                ) : (
+                  <Text style={s.itemName}>{pub.title}</Text>
+                )}
+                {' · '}
+                {pub.types.join(' & ')}
+                {/^\d{4}$/.test(pub.year) ? `, ${pub.year}` : ''}
+              </Text>
             ))}
+            <Text style={s.more}>
+              Full list on ORCID: <Link src={resumeProfile.orcid} style={s.link}>{bareUrl(resumeProfile.orcid)}</Link>
+            </Text>
           </Section>
         )}
       </Page>

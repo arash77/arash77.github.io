@@ -10,4 +10,10 @@ test('/assets/resume.pdf is a generated PDF', async ({ request }) => {
   const body = await res.body();
   expect(body.subarray(0, 5).toString('latin1')).toBe('%PDF-');
   expect(body.length).toBeGreaterThan(10_000);
+
+  // The resume is designed as one A4 page. A second page means either the
+  // content grew (trim src/data/resume.ts) or a renderer update broke the
+  // layout -- react-pdf 4.9 already doubled line spacing once.
+  const pages = body.toString('latin1').match(/\/Type\s*\/Page(?![s\w])/g) ?? [];
+  expect(pages.length, 'resume.pdf should be exactly one page').toBe(1);
 });
