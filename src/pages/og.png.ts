@@ -77,14 +77,14 @@ export const GET: APIRoute = async () => {
       // Text stack — specialty leads, name follows
       h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px', maxWidth: '640px' } },
         // 1. Specialty — most prominent, high-contrast light teal
-        h('div', { style: { fontSize: '36px', fontWeight: 600, color: '#99f6e4', letterSpacing: '0.04em', lineHeight: 1.2 } }, 'Backend & Distributed Systems'),
+        h('div', { style: { fontSize: '36px', fontWeight: 600, color: '#99f6e4', letterSpacing: '0.04em', lineHeight: 1.2 } }, 'Backend, Infra & AI Tools'),
         // 2. Name — large but visually second
         h('div', { style: { fontSize: '68px', fontWeight: 600, color: '#f0fdfa', lineHeight: 1.05 } }, SITE.name),
         // 3. Role — readable contrast
         h('div', { style: { fontSize: '24px', fontWeight: 400, color: 'rgba(240,253,250,0.85)', letterSpacing: '0.12em' } }, 'SOFTWARE ENGINEER'),
         // 4. Single powerful tagline
         h('div', { style: { fontSize: '21px', fontWeight: 400, color: 'rgba(240,253,250,0.72)', marginTop: '12px', lineHeight: 1.5 } },
-          'High-throughput backend infrastructure · production-scale distributed systems'
+          'Galaxy Europe (usegalaxy.eu) · University of Freiburg'
         ),
       ),
     ),

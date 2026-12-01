@@ -9,7 +9,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const facts = [
   { icon: MapPin, label: 'Location', value: 'Freiburg, Germany' },
-  { icon: Briefcase, label: 'Current Role', value: 'Software Engineer @ Freiburg Uni' },
+  { icon: Briefcase, label: 'Current Role', value: 'Software Engineer @ University of Freiburg' },
   { icon: GraduationCap, label: 'Education', value: 'M.Eng Mechatronic & Cyber-Physical Systems, DIT' },
   { icon: Heart, label: 'Interests', value: 'IoT, Open Source, Movies' },
 ];
@@ -46,8 +46,8 @@ export default function About() {
           <div className="gsap-reveal about-content space-y-6">
             <p className="text-lg text-muted-foreground leading-relaxed">
               I'm a Software Engineer with expertise in Python, backend development, and a strong
-              background in Mechatronics and embedded systems. Currently working at{' '}
-              <strong data-thread-ink className="text-foreground">Freiburg University</strong> on the{' '}
+              background in Mechatronics and embedded systems. Currently working at the{' '}
+              <strong data-thread-ink className="text-foreground">University of Freiburg</strong> on the{' '}
               <strong data-thread-ink className="text-foreground">Galaxy Project</strong>, a leading scientific
               workflow platform.
             </p>
