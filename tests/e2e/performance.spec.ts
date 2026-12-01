@@ -41,3 +41,21 @@ test('only the fonts of the first screen are preloaded', async ({ page }) => {
   expect(preloads).toBeGreaterThan(0);
   expect(preloads).toBeLessThanOrEqual(3);
 });
+
+test('the first screen requests no font that was not preloaded', async ({ page }) => {
+  // A font found only after layout arrives late and the text visibly swaps
+  // from the fallback. With one static file per weight, the nav (500/600) and
+  // the hero subtitle (500) did exactly that, as the preloads covered only 400
+  // and 700. Variable fonts make one preloaded file cover every weight.
+  const fontRequests = new Set<string>();
+  page.on('request', (req) => {
+    if (req.resourceType() === 'font') fontRequests.add(new URL(req.url()).pathname);
+  });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const preloaded = await page
+    .locator('link[rel="preload"][as="font"]')
+    .evaluateAll((links) => links.map((l) => new URL((l as HTMLLinkElement).href).pathname));
+  expect(fontRequests.size).toBeGreaterThan(0);
+  expect([...fontRequests].filter((p) => !preloaded.includes(p))).toEqual([]);
+});
