@@ -72,7 +72,6 @@ export default function Navbar({ currentPath: initialPath = '/' }: NavbarProps) 
         <a
           href="/"
           className="flex items-center gap-2 font-semibold text-lg hover:text-primary transition-colors"
-          aria-label="Home"
         >
           <img src="/logo.svg" alt="" aria-hidden="true" className="h-8 w-8 object-contain" />
           <span className="font-mono whitespace-nowrap text-base min-[360px]:text-lg">{SITE.name}</span>

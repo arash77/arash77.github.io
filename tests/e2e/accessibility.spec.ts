@@ -41,7 +41,9 @@ for (const path of PAGES) {
     });
 
     const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa'])
+      // 2.1/2.2 too: "label in name" (2.5.3) and "target size" (2.5.8) are
+      // newer criteria, and both had failed unnoticed under 2.0-only tags.
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();
 
     const criticalOrSerious = results.violations.filter(
