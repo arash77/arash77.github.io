@@ -1,0 +1,12 @@
+{
+  "title": "Galaxy Project Board Sync",
+  "description": "Designed and implemented an automated Python synchronization tool configured via YAML to keep GitHub Project boards up to date with open pull requests and issues across Galaxy repositories. Built filtering rules by PR labels, cross-organization board state reading to prevent duplicate cards or overwritten statuses, and automated Owner field resolution with fallback logic. Streamlined team task tracking and eliminated manual board maintenance by ensuring accurate, resilient hourly syncs.",
+  "category": "UseGalaxy.eu",
+  "links": [
+    { "label": "Repository", "url": "https://github.com/usegalaxy-eu/project-boards" },
+    { "label": "PRs (5)", "url": "https://github.com/usegalaxy-eu/project-boards/pulls?q=is%3Apr+author%3Aarash77+is%3Amerged" }
+  ],
+  "tags": ["Python", "GitHub Projects", "Automation", "YAML", "Galaxy"],
+  "featured": false,
+  "order": 99
+}

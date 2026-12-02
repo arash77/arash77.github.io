@@ -207,6 +207,65 @@
     ]
   },
   {
+    "title": "Research Software Ecosystem (RSEc) metadata commons",
+    "year": "2026",
+    "types": [
+      "Software"
+    ],
+    "dois": [
+      {
+        "label": "10.5281/zenodo.23798642",
+        "href": "https://doi.org/10.5281/zenodo.23798642"
+      }
+    ],
+    "contributors": [
+      "Mihail Anton",
+      "Piotr Chmura",
+      "Alban Gaignard",
+      "Björn Grüning",
+      "Hans Ienasescu",
+      "Jon Ison",
+      "Arash Kadkhodaei",
+      "Matúš Kalaš",
+      "Hervé Ménager",
+      "Ana Mendes",
+      "Steffen Möller",
+      "Dmitry Repchevsky",
+      "Claire Rioualen",
+      "Olivier Sallou",
+      "Oleg Zharkov"
+    ]
+  },
+  {
+    "title": "galaxyproject/galaxy-mcp: v1.12.0",
+    "year": "2026",
+    "types": [
+      "Software"
+    ],
+    "dois": [
+      {
+        "label": "10.5281/zenodo.22801391",
+        "href": "https://doi.org/10.5281/zenodo.22801391"
+      }
+    ],
+    "contributors": [
+      "Dannon",
+      "JunhaoQiu",
+      "Sergey Yakubov",
+      "John Duggan",
+      "Lucas Dalcolmo",
+      "Aysam Guerler",
+      "Marius van den Beek",
+      "Anna Syme",
+      "Arash Kadkhodaei",
+      "Pablo Moreno",
+      "Shehab Moukbel Ali Aldawla",
+      "Michael Schatz",
+      "Uwe Winter",
+      "Anton Nekrutenko"
+    ]
+  },
+  {
     "title": "Serving locally hosted LLMs with Galaxy",
     "year": "2025",
     "types": [
@@ -239,6 +298,35 @@
       "Arash Kadkhodaei",
       "David Lopez",
       "Bjoern Gruening"
+    ]
+  },
+  {
+    "title": "galaxyecology/tools-ecology: First production release",
+    "year": "2025",
+    "types": [
+      "Software"
+    ],
+    "dois": [
+      {
+        "label": "10.5281/zenodo.14610168",
+        "href": "https://doi.org/10.5281/zenodo.14610168"
+      }
+    ],
+    "contributors": [
+      "Yvan Le Bras",
+      "Marie Jossé",
+      "Björn Grüning",
+      "ColineRoyaux",
+      "PaulineSGN",
+      "Jeremy Fix",
+      "Tanguy Genthon",
+      "Markus Konkol",
+      "Soumya Jha",
+      "Alan Amossé",
+      "Rassine",
+      "Arash Kadkhodaei",
+      "Rlibouban",
+      "triskell-cumunel"
     ]
   },
   {
