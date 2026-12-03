@@ -289,6 +289,11 @@ export interface Conference {
 
 export const conferences: Conference[] = conferencesData as Conference[];
 
+// Release archives (Zenodo, pushed to ORCID by DataCite) are research outputs
+// but not publications, so the resume lists them apart from papers and talks,
+// as CVs and the DFG template do. The PDF leaves them out altogether.
+export const isSoftwareOnly = (c: Conference) => c.types.every((t) => t === 'Software');
+
 // Shortens long author lists while keeping the site owner visible:
 // "A; B; C; et al." or "A; B; ...; Arash Kadkhodaei; et al.".
 export const isSiteOwner = (name: string) => name.toLowerCase().includes('arash kadkhodaei');

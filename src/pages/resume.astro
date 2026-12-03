@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { experiences, education, languages, resumeSkillTiers, conferences, resumeProfile, formatContributors, isSiteOwner } from '../data/resume';
+import { experiences, education, languages, resumeSkillTiers, conferences, isSoftwareOnly, resumeProfile, formatContributors, isSiteOwner } from '../data/resume';
 import { SITE } from '@/lib/utils';
 import { Download, MapPin, Mail, Briefcase, GraduationCap, BookOpen, FileText, ExternalLink, User, Globe, Code } from 'lucide-react';
 import { IconGithub, IconLinkedin, IconOrcid } from '../components/BrandIcons';
@@ -10,6 +10,12 @@ import avatarSource from '../assets/img/avatar.jpg';
 // Shown at 80px inside its circle.
 // Last path segment of a profile URL: https://github.com/arash77 -> arash77.
 const handle = (url: string) => url.replace(/\/+$/, '').split('/').pop();
+
+// Papers and talks first, then release archives under their own heading.
+const conferenceGroups = [
+  { heading: null, items: conferences.filter((c) => !isSoftwareOnly(c)) },
+  { heading: 'Research Software', items: conferences.filter(isSoftwareOnly) },
+].filter((group) => group.items.length > 0);
 
 const avatar = await getImage({ src: avatarSource, widths: [160, 320], format: 'avif' });
 
@@ -203,53 +209,60 @@ const avatar = await getImage({ src: avatarSource, widths: [160, 320], format: '
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
             </h2>
-            <div class="space-y-5">
-              {conferences.map((pub) => (
-                <article class="flex gap-4">
-                  <div class="p-2.5 rounded-lg bg-primary/10 h-fit shrink-0" aria-hidden="true">
-                    <FileText className="h-4 w-4 text-primary" />
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <div class="flex items-start justify-between gap-3 mb-1.5">
-                      <p class="flex-1 min-w-0 font-semibold text-sm leading-snug">{pub.title}</p>
-                      <time datetime={pub.year} class="inline-flex items-center text-xs font-mono text-muted-foreground bg-muted rounded-full px-2.5 py-1 whitespace-nowrap shrink-0">{pub.year}</time>
-                    </div>
-                    <div class="flex flex-wrap gap-1 mb-2">
-                      {pub.types.map((t) => (
-                        <span class="text-xs bg-primary/10 text-primary rounded-full px-2 py-0.5">{t}</span>
-                      ))}
-                    </div>
-                    <p class="text-xs text-muted-foreground mb-2">
-                      {formatContributors(pub.contributors).map((c, i) => {
-                        const isUser = isSiteOwner(c);
-                        const isSpecial = c === '...' || c === 'et al.';
-                        return (
-                          <>
-                            {i > 0 && <span>{c === 'et al.' ? ' ' : '; '}</span>}
-                            <span class={isUser ? 'font-semibold text-foreground underline decoration-primary/40 underline-offset-2' : isSpecial ? 'text-muted-foreground italic' : ''}>
-                              {c}
-                            </span>
-                          </>
-                        );
-                      })}
-                    </p>
-                    <div class="flex flex-col gap-0.5">
-                      {pub.dois.map((doi) => (
-                        <a
-                          href={doi.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="inline-flex min-h-6 items-center gap-1 text-xs text-primary hover:underline font-mono break-all"
-                        >
-                          <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                          {doi.label}
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
+            {conferenceGroups.map((group) => (
+              <div class={group.heading ? "mt-8" : undefined}>
+                {group.heading && (
+                  <h3 class="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-4">{group.heading}</h3>
+                )}
+                <div class="space-y-5">
+                  {group.items.map((pub) => (
+                    <article class="flex gap-4">
+                      <div class="p-2.5 rounded-lg bg-primary/10 h-fit shrink-0" aria-hidden="true">
+                        {group.heading ? <Code className="h-4 w-4 text-primary" /> : <FileText className="h-4 w-4 text-primary" />}
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-start justify-between gap-3 mb-1.5">
+                          <p class="flex-1 min-w-0 font-semibold text-sm leading-snug">{pub.title}</p>
+                          <time datetime={pub.year} class="inline-flex items-center text-xs font-mono text-muted-foreground bg-muted rounded-full px-2.5 py-1 whitespace-nowrap shrink-0">{pub.year}</time>
+                        </div>
+                        <div class="flex flex-wrap gap-1 mb-2">
+                          {pub.types.map((t) => (
+                            <span class="text-xs bg-primary/10 text-primary rounded-full px-2 py-0.5">{t}</span>
+                          ))}
+                        </div>
+                        <p class="text-xs text-muted-foreground mb-2">
+                          {formatContributors(pub.contributors).map((c, i) => {
+                            const isUser = isSiteOwner(c);
+                            const isSpecial = c === '...' || c === 'et al.';
+                            return (
+                              <>
+                                {i > 0 && <span>{c === 'et al.' ? ' ' : '; '}</span>}
+                                <span class={isUser ? 'font-semibold text-foreground underline decoration-primary/40 underline-offset-2' : isSpecial ? 'text-muted-foreground italic' : ''}>
+                                  {c}
+                                </span>
+                              </>
+                            );
+                          })}
+                        </p>
+                        <div class="flex flex-col gap-0.5">
+                          {pub.dois.map((doi) => (
+                            <a
+                              href={doi.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="inline-flex min-h-6 items-center gap-1 text-xs text-primary hover:underline font-mono break-all"
+                            >
+                              <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              {doi.label}
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ))}
           </section>
 
         </div>
