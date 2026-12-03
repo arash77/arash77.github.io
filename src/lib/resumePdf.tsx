@@ -20,6 +20,7 @@ import { resolve } from 'path';
 import { Document, Font, Link, Page, StyleSheet, Text, View, renderToBuffer } from '@react-pdf/renderer';
 import {
   conferences,
+  isSoftwareOnly,
   education,
   experiences,
   languages,
@@ -211,7 +212,7 @@ const bareUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace
 const typeRank = (types: string[]) =>
   Math.min(...types.map((t) => ({ Paper: 0, Presentation: 1, Poster: 2 })[t] ?? 3));
 const selectedPublications = conferences
-  .filter((c) => !c.types.every((t) => t === 'Software'))
+  .filter((c) => !isSoftwareOnly(c))
   .sort((a, b) => typeRank(a.types) - typeRank(b.types))
   .slice(0, 3);
 

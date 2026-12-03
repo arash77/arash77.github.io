@@ -5,6 +5,7 @@ import {
   skillCategories,
   resumeSkillTiers,
   conferences,
+  isSoftwareOnly,
   skillNamesDe,
 } from '@/data/resume';
 
@@ -72,6 +73,13 @@ describe('conferences', () => {
         expect(doi.href).toMatch(/^https?:\/\//);
       }
     }
+  });
+
+  it('isSoftwareOnly separates release archives from publications', () => {
+    const entry = (types: string[]) => ({ title: 't', year: '2026', types, dois: [], contributors: [] });
+    expect(isSoftwareOnly(entry(['Software']))).toBe(true);
+    expect(isSoftwareOnly(entry(['Paper']))).toBe(false);
+    expect(isSoftwareOnly(entry(['Software', 'Presentation']))).toBe(false);
   });
 
   it('each conference has a title and year', () => {
