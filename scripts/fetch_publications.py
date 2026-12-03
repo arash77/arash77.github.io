@@ -31,6 +31,31 @@ def year_sort_key(year: str) -> int:
     return int(year) if str(year).isdigit() else -1
 
 
+def pick_doi(group: dict, summaries: list) -> Optional[str]:
+    """The DOI that identifies this work, from the group and its summaries.
+
+    DOIs live on each summary and, for merged works, on the group itself. A
+    work DataCite pushes for a Zenodo record lists the concept DOI as "self"
+    and every release as "version-of" (galaxy-mcp: 1 + 10), in no useful
+    order. Taking the first DOI picked an arbitrary release, so the entry read
+    "v1.12.0" (ORCID keeps the title on the latest release) but linked to
+    v1.10.0. The "self" DOI is the work itself; for Zenodo it resolves to the
+    latest release. Works without relationships keep the first DOI.
+    """
+    first = None
+    for source in [group, *summaries]:
+        for ext_id in source.get("external-ids", {}).get("external-id", []):
+            if ext_id.get("external-id-type") != "doi":
+                continue
+            value = ext_id.get("external-id-value")
+            if not value:
+                continue
+            if ext_id.get("external-id-relationship") == "self":
+                return value
+            first = first or value
+    return first
+
+
 def get_json(url: str, headers: Optional[Dict[str, str]] = None) -> Optional[dict]:
     """Helper to fetch JSON from a URL with custom headers."""
     req = urllib.request.Request(url)
@@ -127,15 +152,7 @@ def main():
             lambda s: ((s.get("publication-date") or {}).get("year") or {}).get("value")
         )
 
-        # DOIs live on each summary and, for merged works, on the group itself.
-        doi = None
-        for source in [group, *summaries]:
-            for ext_id in source.get("external-ids", {}).get("external-id", []):
-                if ext_id.get("external-id-type") == "doi":
-                    doi = ext_id.get("external-id-value")
-                    break
-            if doi:
-                break
+        doi = pick_doi(group, summaries)
 
         print(f"[{idx}/{len(groups)}] Processing: {title}")
 

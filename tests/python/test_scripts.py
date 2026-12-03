@@ -154,6 +154,56 @@ class TestNormalizeTitle:
         )
 
 
+def _doi(value, relationship=None):
+    ext_id = {"external-id-type": "doi", "external-id-value": value}
+    if relationship:
+        ext_id["external-id-relationship"] = relationship
+    return ext_id
+
+
+def _ids(*ext_ids):
+    return {"external-ids": {"external-id": list(ext_ids)}}
+
+
+class TestPickDoi:
+    def test_prefers_self_over_earlier_release_dois(self):
+        # The galaxy-mcp group as ORCID returns it: releases first, concept
+        # DOI ("self") in the middle, latest release last.
+        group = _ids(
+            _doi("10.5281/zenodo.22801391", "version-of"),
+            _doi("10.5281/zenodo.20624886", "version-of"),
+            _doi("10.5281/zenodo.19833847", "self"),
+            _doi("10.5281/zenodo.23484156", "version-of"),
+        )
+        summary = _ids(
+            _doi("10.5281/zenodo.19833847", "self"),
+            _doi("10.5281/zenodo.22801391", "version-of"),
+        )
+        assert publications.pick_doi(group, [summary]) == "10.5281/zenodo.19833847"
+
+    def test_self_on_a_later_summary_beats_a_group_release(self):
+        group = _ids(_doi("10.5281/zenodo.14610168", "version-of"))
+        summaries = [_ids(), _ids(_doi("10.5281/zenodo.14610167", "self"))]
+        assert publications.pick_doi(group, summaries) == "10.5281/zenodo.14610167"
+
+    def test_without_relationships_keeps_the_first_doi(self):
+        group = _ids()
+        summaries = [_ids(_doi("10.1/a")), _ids(_doi("10.1/b"))]
+        assert publications.pick_doi(group, summaries) == "10.1/a"
+
+    def test_ignores_other_identifier_types(self):
+        url = {
+            "external-id-type": "url",
+            "external-id-value": "https://x",
+            "external-id-relationship": "self",
+        }
+        summary = _ids(_doi("10.1/a", "version-of"))
+        assert publications.pick_doi(_ids(url), [summary]) == "10.1/a"
+
+    def test_no_doi(self):
+        assert publications.pick_doi(_ids(), [{}]) is None
+
+
 class TestMapOrcidType:
     @pytest.mark.parametrize(
         ("orcid_type", "expected"),
