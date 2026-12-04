@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { experiences, education, languages, resumeSkillTiers, conferences, isSoftwareOnly, resumeProfile, formatContributors, isSiteOwner } from '../data/resume';
 import { SITE } from '@/lib/utils';
-import { Download, MapPin, Mail, Briefcase, GraduationCap, BookOpen, FileText, ExternalLink, User, Globe, Code } from 'lucide-react';
+import { Download, MapPin, Mail, Briefcase, GraduationCap, BookOpen, FileText, ExternalLink, User, Globe, Code, Video } from 'lucide-react';
 import { IconGithub, IconLinkedin, IconOrcid } from '../components/BrandIcons';
 import { getImage } from 'astro:assets';
 import avatarSource from '../assets/img/avatar.jpg';
@@ -230,6 +230,12 @@ const avatar = await getImage({ src: avatarSource, widths: [160, 320], format: '
                             <span class="text-xs bg-primary/10 text-primary rounded-full px-2 py-0.5">{t}</span>
                           ))}
                         </div>
+                        {pub.venue && (
+                          <p class="flex items-center gap-1 text-xs text-muted-foreground mb-2">
+                            <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            {pub.venue}
+                          </p>
+                        )}
                         <p class="text-xs text-muted-foreground mb-2">
                           {formatContributors(pub.contributors).map((c, i) => {
                             const isUser = isSiteOwner(c);
@@ -256,6 +262,17 @@ const avatar = await getImage({ src: avatarSource, widths: [160, 320], format: '
                               {doi.label}
                             </a>
                           ))}
+                          {pub.video && (
+                            <a
+                              href={pub.video}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="inline-flex min-h-6 items-center gap-1 text-xs text-primary hover:underline"
+                            >
+                              <Video className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              Watch the talk
+                            </a>
+                          )}
                         </div>
                       </div>
                     </article>

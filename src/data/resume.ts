@@ -273,6 +273,7 @@ export const languages: Language[] = [
 // ─────────────────────────────────────────────────────────────
 
 import conferencesData from './conferences.json';
+import talkDetails from './talk-details.json';
 
 interface Doi {
   label: string;
@@ -285,9 +286,22 @@ export interface Conference {
   types: string[];
   dois: Doi[];
   contributors: string[];
+  venue?: string;
+  video?: string;
 }
 
-export const conferences: Conference[] = conferencesData as Conference[];
+// Same rule as normalize_title() in scripts/fetch_publications.py.
+const normalizeTitle = (title: string) => title.toLowerCase().replace(/[^a-z0-9]/g, '');
+const details = new Map(talkDetails.details.map((d) => [normalizeTitle(d.title), d]));
+const yearKey = (year: string) => (/^\d+$/.test(year) ? Number(year) : -1);
+
+export const conferences: Conference[] = [
+  ...(conferencesData as Conference[]).map((c) => {
+    const d = details.get(normalizeTitle(c.title));
+    return d ? { ...c, venue: d.venue, video: d.video } : c;
+  }),
+  ...(talkDetails.extra as Conference[]),
+].sort((a, b) => yearKey(b.year) - yearKey(a.year));
 
 // Release archives (Zenodo, pushed to ORCID by DataCite) are research outputs
 // but not publications, so the resume lists them apart from papers and talks,
