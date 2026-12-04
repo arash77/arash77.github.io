@@ -7,18 +7,18 @@ interface Props {
 }
 const { pub } = Astro.props;
 
-// One capsule per type. A type with a DOI of its kind (ORCID work type) links to it;
-// a DOI no type claims keeps its own capsule, and a video is one more link capsule.
+// One link capsule per DOI, named by its ORCID work type, plus the video.
+// A type with nothing to link to (a lightning talk) is not shown.
 const links = [
-  ...pub.types.map((t) => ({ label: t, doi: pub.dois.find((d) => d.kind === t), href: undefined as string | undefined })),
-  ...pub.dois.filter((d) => !pub.types.includes(d.kind ?? '')).map((d) => ({ label: d.kind ?? 'DOI', doi: d, href: undefined })),
-  ...(pub.video ? [{ label: 'Video', doi: undefined, href: pub.video }] : []),
-].map((c) => ({ label: c.label, href: c.href ?? c.doi?.href, title: c.doi && `DOI ${c.doi.label}` }));
+  ...pub.types.flatMap((t) => pub.dois.filter((d) => d.kind === t)),
+  ...pub.dois.filter((d) => !pub.types.includes(d.kind ?? '')),
+]
+  .map((d) => ({ label: d.kind ?? 'DOI', href: d.href, title: `DOI ${d.label}` }))
+  .concat(pub.video ? [{ label: 'Video', href: pub.video, title: '' }] : []);
 const where = [pub.place, pub.date].filter(Boolean).join(', ');
 
-// Small rounded labels: grey for a plain type, outlined for the event, teal with an arrow for a link.
+// Small rounded labels: outlined for the event, teal with an arrow for a link.
 const capsule = {
-  type: 'rounded-full bg-muted text-foreground px-2 py-0.5',
   event: 'rounded-full border border-border text-foreground px-2 py-0.5',
   link: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-primary/30 px-2.5 text-xs text-primary transition-colors hover:bg-primary/10',
 };
@@ -52,15 +52,11 @@ const capsule = {
     </p>
   )}
   <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-xs">
-    {links.map((l) =>
-      l.href ? (
-        <a href={l.href} target="_blank" rel="noopener noreferrer" title={l.title} aria-label={`${l.label}: ${pub.title}`} class={capsule.link}>
-          {l.label}
-          <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
-        </a>
-      ) : (
-        <span class={capsule.type}>{l.label}</span>
-      )
-    )}
+    {links.map((l) => (
+      <a href={l.href} target="_blank" rel="noopener noreferrer" title={l.title || undefined} aria-label={`${l.label}: ${pub.title}`} class={capsule.link}>
+        {l.label}
+        <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+      </a>
+    ))}
   </div>
 </article>
