@@ -11,6 +11,8 @@ const { pub, showType = true } = Astro.props;
 // A DOI link is named by what it opens (its ORCID work type), not by the DOI itself.
 const doiLabel = (kind?: string) =>
   ({ Paper: 'Article', Presentation: 'Slides', Poster: 'Poster', Software: 'Release' })[kind ?? ''] ?? 'DOI';
+// A type is shown only when no link already says it (a Poster DOI is the "Poster" link).
+const types = showType ? pub.types.filter((t) => !pub.dois.some((d) => d.kind === t)) : [];
 // Small rounded labels: what kind of work, where it was given, and its links.
 const capsule = {
   type: 'rounded-full bg-primary/10 text-primary px-2 py-0.5',
@@ -24,9 +26,9 @@ const capsule = {
     <p class="flex-1 min-w-0 font-semibold text-sm leading-snug">{pub.title}</p>
     <time datetime={pub.year} class="inline-flex items-center text-xs font-mono text-muted-foreground bg-muted rounded-full px-2.5 py-1 whitespace-nowrap shrink-0">{pub.year}</time>
   </div>
-  {showType && (
+  {(types.length > 0 || pub.event || pub.place || pub.date) && (
     <p class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground mb-1.5">
-      {pub.types.map((t) => <span class={capsule.type}>{t}</span>)}
+      {types.map((t) => <span class={capsule.type}>{t}</span>)}
       {pub.event && <span class={capsule.event}>{pub.event}</span>}
       {(pub.place || pub.date) && <span>{[pub.place, pub.date].filter(Boolean).join(', ')}</span>}
     </p>
