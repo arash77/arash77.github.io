@@ -278,6 +278,7 @@ import talkDetails from './talk-details.json';
 interface Doi {
   label: string;
   href: string;
+  kind?: string;
 }
 
 export interface Conference {
