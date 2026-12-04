@@ -228,7 +228,7 @@ def main():
             }
             if pub["doi"]:
                 grouped_publications[norm_title]["dois"].append(
-                    {"label": pub["doi"], "href": f"https://doi.org/{pub['doi']}"}
+                    {"label": pub["doi"], "href": f"https://doi.org/{pub['doi']}", "kind": pub["type"]}
                 )
         else:
             entry = grouped_publications[norm_title]
@@ -239,7 +239,7 @@ def main():
             if pub["doi"]:
                 doi_href = f"https://doi.org/{pub['doi']}"
                 if not any(d["href"] == doi_href for d in entry["dois"]):
-                    entry["dois"].append({"label": pub["doi"], "href": doi_href})
+                    entry["dois"].append({"label": pub["doi"], "href": doi_href, "kind": pub["type"]})
             # If our current record has a longer contributor list, use that
             if len(pub["contributors"]) > len(entry["contributors"]):
                 entry["contributors"] = pub["contributors"]

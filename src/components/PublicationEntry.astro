@@ -1,0 +1,62 @@
+---
+import { ArrowUpRight } from 'lucide-react';
+import { formatContributors, isSiteOwner, type Conference } from '../data/resume';
+
+interface Props {
+  pub: Conference;
+}
+const { pub } = Astro.props;
+
+// One link capsule per DOI, named by its ORCID work type, plus the video.
+// A type with nothing to link to (a lightning talk) is not shown.
+const links = [
+  ...pub.types.flatMap((t) => pub.dois.filter((d) => d.kind === t)),
+  ...pub.dois.filter((d) => !pub.types.includes(d.kind ?? '')),
+]
+  .map((d) => ({ label: d.kind ?? 'DOI', href: d.href, title: `DOI ${d.label}` }))
+  .concat(pub.video ? [{ label: 'Video', href: pub.video, title: '' }] : []);
+const where = [pub.place, pub.date].filter(Boolean).join(', ');
+
+// Small rounded labels: outlined for the event, teal with an arrow for a link.
+const capsule = {
+  event: 'rounded-full border border-border text-foreground px-2 py-0.5',
+  link: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-primary/30 px-2.5 text-xs text-primary transition-colors hover:bg-primary/10',
+};
+---
+
+<article>
+  <div class="flex items-start justify-between gap-3 mb-1">
+    <p class="flex-1 min-w-0 font-semibold text-sm leading-snug">{pub.title}</p>
+    <time datetime={pub.year} class="inline-flex items-center text-xs font-mono text-muted-foreground bg-muted rounded-full px-2.5 py-1 whitespace-nowrap shrink-0">{pub.year}</time>
+  </div>
+  {(pub.event || where) && (
+    <p class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground mb-1">
+      {pub.event && <span class={capsule.event}>{pub.event}</span>}
+      {where && <span>{where}</span>}
+    </p>
+  )}
+  {!(pub.contributors.length === 1 && isSiteOwner(pub.contributors[0])) && (
+    <p class="text-xs text-muted-foreground mb-1">
+      {formatContributors(pub.contributors).map((c, i) => {
+        const isUser = isSiteOwner(c);
+        const isSpecial = c === '...' || c === 'et al.';
+        return (
+          <>
+            {i > 0 && <span>{c === 'et al.' ? ' ' : '; '}</span>}
+            <span class={isUser ? 'font-semibold text-foreground underline decoration-primary/40 underline-offset-2' : isSpecial ? 'text-muted-foreground italic whitespace-nowrap' : ''}>
+              {c}
+            </span>
+          </>
+        );
+      })}
+    </p>
+  )}
+  <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-xs">
+    {links.map((l) => (
+      <a href={l.href} target="_blank" rel="noopener noreferrer" title={l.title || undefined} aria-label={`${l.label}: ${pub.title}`} class={capsule.link}>
+        {l.label}
+        <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+      </a>
+    ))}
+  </div>
+</article>

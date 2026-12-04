@@ -1,0 +1,50 @@
+{
+  "_comment": "Hand-maintained. conferences.json is rewritten monthly from ORCID, so talk details (event, place, date, video) and talks without a DOI live here and are merged in src/data/resume.ts by title. Only talks Arash presented himself get these details.",
+  "details": [
+    {
+      "title": "Serving locally hosted LLMs with Galaxy",
+      "event": "European Galaxy Days 2025",
+      "place": "Freiburg",
+      "date": "1-3 October 2025",
+      "video": "https://youtu.be/tmwQM1KYRPw"
+    },
+    {
+      "title": "Galaxy social",
+      "event": "GCC2024",
+      "place": "Brno",
+      "date": "27 June 2024"
+    }
+  ],
+  "extra": [
+    {
+      "title": "Tool Installation Requests in Galaxy",
+      "year": "2026",
+      "types": [
+        "Lightning talk"
+      ],
+      "dois": [],
+      "contributors": [
+        "Arash Kadkhodaei"
+      ],
+      "event": "GCC2026",
+      "place": "Clermont-Ferrand",
+      "date": "23 June 2026",
+      "video": "https://youtu.be/1ZH5GkP3Ip0?t=11218"
+    }
+  ],
+  "notShown": [
+    {
+      "title": "Simple and secure credential handling for tools in Galaxy",
+      "note": "Presented by Alireza Heidari at European Galaxy Days 2025, Freiburg. Arash is co-author.",
+      "video": "https://youtu.be/_nBUxpX4nzo"
+    },
+    {
+      "title": "Community-driven standards development for reference genome generation",
+      "note": "Presented by Tom Brown at GCC2024, Brno, 27 June 2024 (talk and poster). Arash is co-author. No video found."
+    },
+    {
+      "title": "Galaxy social",
+      "note": "Also poster no. 20 at GCC2024. No video: the GCC2024 Day 1-4 streams do not include the parallel Thursday tracks."
+    }
+  ]
+}

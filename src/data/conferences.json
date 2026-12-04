@@ -8,7 +8,8 @@
     "dois": [
       {
         "label": "10.1093/nar/gkag469",
-        "href": "https://doi.org/10.1093/nar/gkag469"
+        "href": "https://doi.org/10.1093/nar/gkag469",
+        "kind": "Paper"
       }
     ],
     "contributors": [
@@ -194,7 +195,8 @@
     "dois": [
       {
         "label": "10.5281/ZENODO.20747312",
-        "href": "https://doi.org/10.5281/ZENODO.20747312"
+        "href": "https://doi.org/10.5281/ZENODO.20747312",
+        "kind": "Software"
       }
     ],
     "contributors": [
@@ -215,7 +217,8 @@
     "dois": [
       {
         "label": "10.5281/zenodo.23798642",
-        "href": "https://doi.org/10.5281/zenodo.23798642"
+        "href": "https://doi.org/10.5281/zenodo.23798642",
+        "kind": "Software"
       }
     ],
     "contributors": [
@@ -245,7 +248,8 @@
     "dois": [
       {
         "label": "10.5281/zenodo.19833847",
-        "href": "https://doi.org/10.5281/zenodo.19833847"
+        "href": "https://doi.org/10.5281/zenodo.19833847",
+        "kind": "Software"
       }
     ],
     "contributors": [
@@ -274,7 +278,8 @@
     "dois": [
       {
         "label": "10.7490/F1000RESEARCH.1120343.1",
-        "href": "https://doi.org/10.7490/F1000RESEARCH.1120343.1"
+        "href": "https://doi.org/10.7490/F1000RESEARCH.1120343.1",
+        "kind": "Presentation"
       }
     ],
     "contributors": [
@@ -290,7 +295,8 @@
     "dois": [
       {
         "label": "10.7490/F1000RESEARCH.1120347.1",
-        "href": "https://doi.org/10.7490/F1000RESEARCH.1120347.1"
+        "href": "https://doi.org/10.7490/F1000RESEARCH.1120347.1",
+        "kind": "Presentation"
       }
     ],
     "contributors": [
@@ -309,7 +315,8 @@
     "dois": [
       {
         "label": "10.5281/zenodo.14610167",
-        "href": "https://doi.org/10.5281/zenodo.14610167"
+        "href": "https://doi.org/10.5281/zenodo.14610167",
+        "kind": "Software"
       }
     ],
     "contributors": [
@@ -339,11 +346,13 @@
     "dois": [
       {
         "label": "10.7490/F1000RESEARCH.1119761.1",
-        "href": "https://doi.org/10.7490/F1000RESEARCH.1119761.1"
+        "href": "https://doi.org/10.7490/F1000RESEARCH.1119761.1",
+        "kind": "Poster"
       },
       {
         "label": "10.7490/F1000RESEARCH.1119773.1",
-        "href": "https://doi.org/10.7490/F1000RESEARCH.1119773.1"
+        "href": "https://doi.org/10.7490/F1000RESEARCH.1119773.1",
+        "kind": "Presentation"
       }
     ],
     "contributors": [
@@ -367,11 +376,13 @@
     "dois": [
       {
         "label": "10.7490/F1000RESEARCH.1119786.1",
-        "href": "https://doi.org/10.7490/F1000RESEARCH.1119786.1"
+        "href": "https://doi.org/10.7490/F1000RESEARCH.1119786.1",
+        "kind": "Poster"
       },
       {
         "label": "10.7490/F1000RESEARCH.1119787.1",
-        "href": "https://doi.org/10.7490/F1000RESEARCH.1119787.1"
+        "href": "https://doi.org/10.7490/F1000RESEARCH.1119787.1",
+        "kind": "Presentation"
       }
     ],
     "contributors": [

@@ -8,6 +8,7 @@ import {
   isSoftwareOnly,
   skillNamesDe,
 } from '@/data/resume';
+import talkDetails from '@/data/talk-details.json';
 
 describe('experiences', () => {
   it('is non-empty', () => {
@@ -86,6 +87,20 @@ describe('conferences', () => {
     for (const conf of conferences) {
       expect(conf.title).toBeTruthy();
       expect(conf.year).toBeTruthy();
+    }
+  });
+});
+
+describe('talk details', () => {
+  // An ORCID title change would otherwise drop the talk details and video without notice.
+  it('every detail matches a talk by title', () => {
+    const withDetails = conferences.filter((c) => c.event || c.video);
+    expect(withDetails).toHaveLength(talkDetails.details.length + talkDetails.extra.length);
+  });
+
+  it('every video is an https link', () => {
+    for (const c of conferences.filter((c) => c.video)) {
+      expect(c.video).toMatch(/^https:\/\//);
     }
   });
 });
