@@ -1,5 +1,5 @@
 ---
-import { ExternalLink, Video } from 'lucide-react';
+import { ArrowUpRight, Video } from 'lucide-react';
 import { formatContributors, isSiteOwner, type Conference } from '../data/resume';
 
 interface Props {
@@ -11,11 +11,13 @@ const { pub, showType = true } = Astro.props;
 // A DOI link is named by what it opens (its ORCID work type), not by the DOI itself.
 const doiLabel = (kind?: string) =>
   ({ Paper: 'Article', Presentation: 'Slides', Poster: 'Poster', Software: 'Release' })[kind ?? ''] ?? 'DOI';
-// A type is shown only when no link already says it (a Poster DOI is the "Poster" link).
-const types = showType ? pub.types.filter((t) => !pub.dois.some((d) => d.kind === t)) : [];
+// Each type is its own capsule; when a DOI of that kind exists, the capsule is the link to it.
+const types = showType ? pub.types.map((t) => ({ name: t, doi: pub.dois.find((d) => d.kind === t) })) : [];
+// DOIs no type capsule carries (all of them for research software) stay in the link row.
+const otherDois = pub.dois.filter((d) => !types.some((t) => t.doi === d));
 // Small rounded labels: what kind of work, where it was given, and its links.
 const capsule = {
-  type: 'rounded-full bg-primary/10 text-primary px-2 py-0.5',
+  type: 'rounded-full bg-muted text-foreground px-2 py-0.5',
   event: 'rounded-full border border-border text-foreground px-2 py-0.5',
   link: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-primary/30 px-2.5 text-xs text-primary transition-colors hover:bg-primary/10',
 };
@@ -28,7 +30,16 @@ const capsule = {
   </div>
   {(types.length > 0 || pub.event || pub.place || pub.date) && (
     <p class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground mb-1.5">
-      {types.map((t) => <span class={capsule.type}>{t}</span>)}
+      {types.map((t) =>
+        t.doi ? (
+          <a href={t.doi.href} target="_blank" rel="noopener noreferrer" title={`DOI ${t.doi.label}`} aria-label={`${t.name}: ${pub.title}`} class={capsule.link}>
+            {t.name}
+            <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+          </a>
+        ) : (
+          <span class={capsule.type}>{t.name}</span>
+        )
+      )}
       {pub.event && <span class={capsule.event}>{pub.event}</span>}
       {(pub.place || pub.date) && <span>{[pub.place, pub.date].filter(Boolean).join(', ')}</span>}
     </p>
@@ -49,31 +60,33 @@ const capsule = {
       })}
     </p>
   )}
-  <div class="flex flex-wrap gap-1.5 mt-1.5">
-    {pub.video && (
-      <a
-        href={pub.video}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Video: ${pub.title}`}
-        class={capsule.link}
-      >
-        <Video className="h-3 w-3 shrink-0" aria-hidden="true" />
-        Video
-      </a>
-    )}
-    {pub.dois.map((doi) => (
-      <a
-        href={doi.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        title={`DOI ${doi.label}`}
-        aria-label={`${doiLabel(doi.kind)}: ${pub.title}`}
-        class={capsule.link}
-      >
-        <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-        {doiLabel(doi.kind)}
-      </a>
-    ))}
-  </div>
+  {(pub.video || otherDois.length > 0) && (
+    <div class="flex flex-wrap gap-1.5 mt-1.5">
+      {pub.video && (
+        <a
+          href={pub.video}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Video: ${pub.title}`}
+          class={capsule.link}
+        >
+          <Video className="h-3 w-3 shrink-0" aria-hidden="true" />
+          Video
+        </a>
+      )}
+      {otherDois.map((doi) => (
+        <a
+          href={doi.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`DOI ${doi.label}`}
+          aria-label={`${doiLabel(doi.kind)}: ${pub.title}`}
+          class={capsule.link}
+        >
+          {doiLabel(doi.kind)}
+          <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+        </a>
+      ))}
+    </div>
+  )}
 </article>
