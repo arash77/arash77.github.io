@@ -1,14 +1,18 @@
 {
-  "_comment": "Hand-maintained. conferences.json is rewritten monthly from ORCID, so venues, videos and talks without a DOI live here and are merged in src/data/resume.ts by title. Only talks Arash presented himself get a venue and video.",
+  "_comment": "Hand-maintained. conferences.json is rewritten monthly from ORCID, so talk details (event, place, date, video) and talks without a DOI live here and are merged in src/data/resume.ts by title. Only talks Arash presented himself get these details.",
   "details": [
     {
       "title": "Serving locally hosted LLMs with Galaxy",
-      "venue": "European Galaxy Days 2025, Freiburg, 1-3 October 2025",
+      "event": "European Galaxy Days 2025",
+      "place": "Freiburg",
+      "date": "1-3 October 2025",
       "video": "https://youtu.be/tmwQM1KYRPw"
     },
     {
       "title": "Galaxy social",
-      "venue": "GCC2024, Brno, 27 June 2024"
+      "event": "GCC2024",
+      "place": "Brno",
+      "date": "27 June 2024"
     }
   ],
   "extra": [
@@ -22,7 +26,9 @@
       "contributors": [
         "Arash Kadkhodaei"
       ],
-      "venue": "GCC2026, Clermont-Ferrand, 23 June 2026",
+      "event": "GCC2026",
+      "place": "Clermont-Ferrand",
+      "date": "23 June 2026",
       "video": "https://youtu.be/1ZH5GkP3Ip0?t=11218"
     }
   ],

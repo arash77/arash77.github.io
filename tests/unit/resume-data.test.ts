@@ -92,9 +92,9 @@ describe('conferences', () => {
 });
 
 describe('talk details', () => {
-  // An ORCID title change would otherwise drop the venue and video without notice.
+  // An ORCID title change would otherwise drop the talk details and video without notice.
   it('every detail matches a talk by title', () => {
-    const withDetails = conferences.filter((c) => c.venue || c.video);
+    const withDetails = conferences.filter((c) => c.event || c.video);
     expect(withDetails).toHaveLength(talkDetails.details.length + talkDetails.extra.length);
   });
 

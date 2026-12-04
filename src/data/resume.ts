@@ -287,7 +287,10 @@ export interface Conference {
   types: string[];
   dois: Doi[];
   contributors: string[];
-  venue?: string;
+  /** Talk details from talk-details.json: short event name, city and date as written. */
+  event?: string;
+  place?: string;
+  date?: string;
   video?: string;
 }
 
@@ -299,7 +302,7 @@ const yearKey = (year: string) => (/^\d+$/.test(year) ? Number(year) : -1);
 export const conferences: Conference[] = [
   ...(conferencesData as Conference[]).map((c) => {
     const d = details.get(normalizeTitle(c.title));
-    return d ? { ...c, venue: d.venue, video: d.video } : c;
+    return d ? { ...c, event: d.event, place: d.place, date: d.date, video: d.video } : c;
   }),
   ...(talkDetails.extra as Conference[]),
 ].sort((a, b) => yearKey(b.year) - yearKey(a.year));

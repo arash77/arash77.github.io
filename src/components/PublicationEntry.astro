@@ -8,14 +8,15 @@ interface Props {
 }
 const { pub, showType = true } = Astro.props;
 
-// "Poster and presentation": the types as plain words, for the line under the title.
-const formatTypes = (types: string[]) => {
-  const words = types.map((t, i) => (i ? t.toLowerCase() : t));
-  return words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0];
-};
 // A DOI link is named by what it opens (its ORCID work type), not by the DOI itself.
 const doiLabel = (kind?: string) =>
   ({ Paper: 'Article', Presentation: 'Slides', Poster: 'Poster', Software: 'Release' })[kind ?? ''] ?? 'DOI';
+// Small rounded labels: what kind of work, where it was given, and its links.
+const capsule = {
+  type: 'rounded-full bg-primary/10 text-primary px-2 py-0.5',
+  event: 'rounded-full border border-border text-foreground px-2 py-0.5',
+  link: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-primary/30 px-2.5 text-xs text-primary transition-colors hover:bg-primary/10',
+};
 ---
 
 <article>
@@ -24,8 +25,10 @@ const doiLabel = (kind?: string) =>
     <time datetime={pub.year} class="inline-flex items-center text-xs font-mono text-muted-foreground bg-muted rounded-full px-2.5 py-1 whitespace-nowrap shrink-0">{pub.year}</time>
   </div>
   {showType && (
-    <p class="text-xs text-muted-foreground mb-1">
-      {formatTypes(pub.types)}{pub.venue && `, ${pub.venue}`}
+    <p class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground mb-1.5">
+      {pub.types.map((t) => <span class={capsule.type}>{t}</span>)}
+      {pub.event && <span class={capsule.event}>{pub.event}</span>}
+      {(pub.place || pub.date) && <span>{[pub.place, pub.date].filter(Boolean).join(', ')}</span>}
     </p>
   )}
   {!(pub.contributors.length === 1 && isSiteOwner(pub.contributors[0])) && (
@@ -44,14 +47,14 @@ const doiLabel = (kind?: string) =>
       })}
     </p>
   )}
-  <div class="flex flex-wrap gap-x-4">
+  <div class="flex flex-wrap gap-1.5 mt-1.5">
     {pub.video && (
       <a
         href={pub.video}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Video: ${pub.title}`}
-        class="inline-flex min-h-6 items-center gap-1 text-xs text-primary hover:underline"
+        class={capsule.link}
       >
         <Video className="h-3 w-3 shrink-0" aria-hidden="true" />
         Video
@@ -64,7 +67,7 @@ const doiLabel = (kind?: string) =>
         rel="noopener noreferrer"
         title={`DOI ${doi.label}`}
         aria-label={`${doiLabel(doi.kind)}: ${pub.title}`}
-        class="inline-flex min-h-6 items-center gap-1 text-xs text-primary hover:underline"
+        class={capsule.link}
       >
         <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
         {doiLabel(doi.kind)}
