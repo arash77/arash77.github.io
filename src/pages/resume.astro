@@ -215,7 +215,7 @@ const avatar = await getImage({ src: avatarSource, widths: [160, 320], format: '
               <div class="mt-8">
                 <h3 class="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-4">Research Software</h3>
                 <div class="space-y-5">
-                  {software.map((pub) => <PublicationEntry pub={pub} showType={false} />)}
+                  {software.map((pub) => <PublicationEntry pub={pub} />)}
                 </div>
               </div>
             )}

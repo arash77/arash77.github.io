@@ -1,21 +1,22 @@
 ---
-import { ArrowUpRight, Video } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { formatContributors, isSiteOwner, type Conference } from '../data/resume';
 
 interface Props {
   pub: Conference;
-  showType?: boolean;
 }
-const { pub, showType = true } = Astro.props;
+const { pub } = Astro.props;
 
-// A DOI link is named by what it opens (its ORCID work type), not by the DOI itself.
-const doiLabel = (kind?: string) =>
-  ({ Paper: 'Article', Presentation: 'Slides', Poster: 'Poster', Software: 'Release' })[kind ?? ''] ?? 'DOI';
-// Each type is its own capsule; when a DOI of that kind exists, the capsule is the link to it.
-const types = showType ? pub.types.map((t) => ({ name: t, doi: pub.dois.find((d) => d.kind === t) })) : [];
-// DOIs no type capsule carries (all of them for research software) stay in the link row.
-const otherDois = pub.dois.filter((d) => !types.some((t) => t.doi === d));
-// Small rounded labels: what kind of work, where it was given, and its links.
+// One capsule per type. A type with a DOI of its kind (ORCID work type) links to it;
+// a DOI no type claims keeps its own capsule, and a video is one more link capsule.
+const links = [
+  ...pub.types.map((t) => ({ label: t, doi: pub.dois.find((d) => d.kind === t), href: undefined as string | undefined })),
+  ...pub.dois.filter((d) => !pub.types.includes(d.kind ?? '')).map((d) => ({ label: d.kind ?? 'DOI', doi: d, href: undefined })),
+  ...(pub.video ? [{ label: 'Video', doi: undefined, href: pub.video }] : []),
+].map((c) => ({ label: c.label, href: c.href ?? c.doi?.href, title: c.doi && `DOI ${c.doi.label}` }));
+const where = [pub.place, pub.date].filter(Boolean).join(', ');
+
+// Small rounded labels: grey for a plain type, outlined for the event, teal with an arrow for a link.
 const capsule = {
   type: 'rounded-full bg-muted text-foreground px-2 py-0.5',
   event: 'rounded-full border border-border text-foreground px-2 py-0.5',
@@ -28,20 +29,10 @@ const capsule = {
     <p class="flex-1 min-w-0 font-semibold text-sm leading-snug">{pub.title}</p>
     <time datetime={pub.year} class="inline-flex items-center text-xs font-mono text-muted-foreground bg-muted rounded-full px-2.5 py-1 whitespace-nowrap shrink-0">{pub.year}</time>
   </div>
-  {(types.length > 0 || pub.event || pub.place || pub.date) && (
-    <p class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground mb-1.5">
-      {types.map((t) =>
-        t.doi ? (
-          <a href={t.doi.href} target="_blank" rel="noopener noreferrer" title={`DOI ${t.doi.label}`} aria-label={`${t.name}: ${pub.title}`} class={capsule.link}>
-            {t.name}
-            <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
-          </a>
-        ) : (
-          <span class={capsule.type}>{t.name}</span>
-        )
-      )}
+  {(pub.event || where) && (
+    <p class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground mb-1">
       {pub.event && <span class={capsule.event}>{pub.event}</span>}
-      {(pub.place || pub.date) && <span>{[pub.place, pub.date].filter(Boolean).join(', ')}</span>}
+      {where && <span>{where}</span>}
     </p>
   )}
   {!(pub.contributors.length === 1 && isSiteOwner(pub.contributors[0])) && (
@@ -60,33 +51,16 @@ const capsule = {
       })}
     </p>
   )}
-  {(pub.video || otherDois.length > 0) && (
-    <div class="flex flex-wrap gap-1.5 mt-1.5">
-      {pub.video && (
-        <a
-          href={pub.video}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Video: ${pub.title}`}
-          class={capsule.link}
-        >
-          <Video className="h-3 w-3 shrink-0" aria-hidden="true" />
-          Video
-        </a>
-      )}
-      {otherDois.map((doi) => (
-        <a
-          href={doi.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={`DOI ${doi.label}`}
-          aria-label={`${doiLabel(doi.kind)}: ${pub.title}`}
-          class={capsule.link}
-        >
-          {doiLabel(doi.kind)}
+  <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-xs">
+    {links.map((l) =>
+      l.href ? (
+        <a href={l.href} target="_blank" rel="noopener noreferrer" title={l.title} aria-label={`${l.label}: ${pub.title}`} class={capsule.link}>
+          {l.label}
           <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
         </a>
-      ))}
-    </div>
-  )}
+      ) : (
+        <span class={capsule.type}>{l.label}</span>
+      )
+    )}
+  </div>
 </article>
