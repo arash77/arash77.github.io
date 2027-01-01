@@ -806,6 +806,22 @@ test.describe('scroll thread, reduced motion', () => {
     expect(knotY).toBeLessThan(tags.bottom);
   });
 
+  test('a style change is in place at once, not one frame later', async ({ page }) => {
+    // The thread adds the room under the contact cards and measures in the same
+    // task: a transition, however short, still has the old value then.
+    await page.goto('/');
+    await ready(page);
+    const read = await page.locator('#contact').evaluate((el) => {
+      const section = el as HTMLElement;
+      const padding = () => getComputedStyle(section).paddingBottom;
+      section.style.paddingBottom = '100px';
+      padding();
+      section.style.paddingBottom = '200px';
+      return padding();
+    });
+    expect(read).toBe('200px');
+  });
+
   test('at a small browser font size the ground symbol still fits under the chip, inside the page', async ({ page }) => {
     // The board hangs a fixed distance in px below the cards; the thread layer
     // is clipped at the bottom of Contact.

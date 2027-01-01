@@ -943,7 +943,10 @@ html.thread-on #main-content:focus {
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* None at all: with a very short one a change still starts from the old value, and
+       the scroll thread, which measures right after it, saw that one. */
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
   /* Ensure GSAP-targeted elements are visible even if GSAP skips animation */
