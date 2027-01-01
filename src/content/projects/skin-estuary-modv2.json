@@ -1,0 +1,12 @@
+{
+  "title": "Kodi Estuary Mod V2",
+  "description": "Contributed XML and user interface fixes to the Estuary Mod V2 skin for the Kodi media center. Resolved malformed visibility conditions in fullscreen media info dialogs, prevented seasonal theme overlays from rendering over active screensavers, and restricted movie set member list loading to focused movie sets. These updates improved UI rendering accuracy, reduced unnecessary background list population, and refined idle-screen behavior.",
+  "category": "Other",
+  "links": [
+    { "label": "Repository", "url": "https://github.com/b-jesch/skin.estuary.modv2" },
+    { "label": "PRs (3)", "url": "https://github.com/b-jesch/skin.estuary.modv2/pulls?q=is%3Apr+author%3Aarash77+is%3Amerged" }
+  ],
+  "tags": ["Kodi", "XML", "UI Development", "Bug Fixes"],
+  "featured": false,
+  "order": 99
+}

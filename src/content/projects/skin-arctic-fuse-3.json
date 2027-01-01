@@ -1,0 +1,12 @@
+{
+  "title": "Arctic Fuse 3",
+  "description": "Contributed stability and user-experience fixes to the Arctic Fuse 3 Kodi skin across XML template generation and on-screen keyboard integration. Resolved invalid include warnings in Kodi logs by ensuring generated include templates always contain a valid child node, and restricted keyboard autocomplete suggestions to run only when the optional autocompletion add-on is enabled. These updates eliminated spurious log errors and unwanted installation prompts for users.",
+  "category": "Other",
+  "links": [
+    { "label": "Repository", "url": "https://github.com/jurialmunkey/skin.arctic.fuse.3" },
+    { "label": "PRs (2)", "url": "https://github.com/jurialmunkey/skin.arctic.fuse.3/pulls?q=is%3Apr+author%3Aarash77+is%3Amerged" }
+  ],
+  "tags": ["Kodi", "XML", "Template Generation", "UI/UX"],
+  "featured": false,
+  "order": 99
+}

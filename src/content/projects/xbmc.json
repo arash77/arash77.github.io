@@ -1,0 +1,12 @@
+{
+  "title": "Kodi Media Center",
+  "description": "Contributed C++ audio engine fixes and automated tests to Kodi, an open-source cross-platform media center. Updated the ActiveAE audio engine configuration logic so GUI sound conversions are properly reset after internal audio format changes without impacting playback performance. Backported the fix and adapted its CMake test setup for the v22 Piers release branch to ensure consistent audio reliability across versions.",
+  "category": "Other",
+  "links": [
+    { "label": "Repository", "url": "https://github.com/xbmc/xbmc" },
+    { "label": "PRs (2)", "url": "https://github.com/xbmc/xbmc/pulls?q=is%3Apr+author%3Aarash77+is%3Amerged" }
+  ],
+  "tags": ["C++", "Audio Engine", "CMake", "Unit Testing", "Backporting"],
+  "featured": false,
+  "order": 99
+}
