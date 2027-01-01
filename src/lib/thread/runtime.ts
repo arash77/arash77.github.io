@@ -275,8 +275,12 @@ export function initThread(): () => void {
    * when the lock ends.
    */
   const layoutWidth = () => main!.clientWidth;
-  /** What the ResizeObserver watches. A scrollbar appearing or going resizes only the root (see layoutWidth). */
-  const observed = [main, html, ...main.querySelectorAll('[data-thread-section]')];
+  /**
+   * What the ResizeObserver watches. A scrollbar appearing or going resizes only the root (see layoutWidth).
+   * The containers too: the hero is at least a screen high and centres its content, so a line of text
+   * more or less in it moves everything there and leaves the section its size.
+   */
+  const observed = [main, html, ...main.querySelectorAll('[data-thread-section], [data-thread-section] > .container')];
   const observedSizes = () =>
     observed
       .map((el) => {
