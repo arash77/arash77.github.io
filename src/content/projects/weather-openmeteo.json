@@ -1,0 +1,12 @@
+{
+  "title": "Open-Meteo Weather Add-on",
+  "description": "Contributed character encoding fixes to the Open-Meteo weather add-on for Kodi, focusing on Python file I/O and configuration parsing. Resolved a UnicodeDecodeError in the settings loader by explicitly opening settings.xml as UTF-8 instead of relying on Kodi's default ASCII encoding. This prevents the settings cache from failing to populate when location names contain non-ASCII characters.",
+  "category": "Other",
+  "links": [
+    { "label": "Repository", "url": "https://github.com/bkury/weather.openmeteo" },
+    { "label": "PRs (1)", "url": "https://github.com/bkury/weather.openmeteo/pulls?q=is%3Apr+author%3Aarash77+is%3Amerged" }
+  ],
+  "tags": ["Python", "Kodi", "XML", "Character Encoding", "Bug Fix"],
+  "featured": false,
+  "order": 99
+}

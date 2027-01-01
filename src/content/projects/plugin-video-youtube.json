@@ -1,0 +1,12 @@
+{
+  "title": "Kodi YouTube Plugin",
+  "description": "Resolved a subtitle rendering regression in the Kodi YouTube plugin where auto-generated captions were anchored to the left edge of the screen in version 8.0. Addressed WebVTT cue positioning settings from YouTube tracks that Kodi strictly applied when passed through unmodified. Restored proper caption alignment, improving subtitle readability during video playback.",
+  "category": "Other",
+  "links": [
+    { "label": "Repository", "url": "https://github.com/anxdpanic/plugin.video.youtube" },
+    { "label": "PRs (1)", "url": "https://github.com/anxdpanic/plugin.video.youtube/pulls?q=is%3Apr+author%3Aarash77+is%3Amerged" }
+  ],
+  "tags": ["Kodi", "WebVTT", "Subtitles", "Video Streaming"],
+  "featured": false,
+  "order": 99
+}
