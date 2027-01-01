@@ -694,6 +694,24 @@ test.describe('scroll thread, reduced motion', () => {
     });
   }
 
+  test('follows a shift inside the hero that leaves the section its size', async ({ page }) => {
+    // The hero is min-h-screen and centres its content: a line of text more
+    // moves the pills, and no section changes its size.
+    await page.setViewportSize({ width: 820, height: 900 });
+    await page.goto('/');
+    await ready(page);
+    const path = page.locator('[data-thread-path]');
+    const before = await path.getAttribute('d');
+    const height = () => page.locator('[data-thread-section="hero"]').evaluate((el) => el.getBoundingClientRect().height);
+    const was = await height();
+    await page.locator('[data-hero-intro="subtitle"]').evaluate((el) => {
+      (el as HTMLElement).style.paddingBottom = '40px';
+    });
+    await expect.poll(() => path.getAttribute('d')).not.toBe(before);
+    expect(await height()).toBe(was);
+    expect(await collisions(page)).toEqual([]);
+  });
+
   test('rebuilds after a viewport resize and stays in bounds', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
